@@ -9,7 +9,7 @@ Rangitoto being in that exact bracket fixture.
 
 WARNING: independent judgement model, not validated predictive probabilities.
 """
-import argparse,csv,json,math,sys
+import argparse,csv,json,math,sys,re
 from collections import defaultdict
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
@@ -242,6 +242,114 @@ def simulate(results,n=300000,seed=20261201,official=None):
             'time_slots':slots,'posterior':post_info,'reported_results':len(results),'official_pool_positions':sum(len(x) for x in (official or {}).values()),'source':F.BASE,
             'observed_rangi_games':[g for g,r in results.items() if r['left_team']=='Rangitoto College' or r['right_team']=='Rangitoto College']}
 
+# Deterministic draw resolver. Only ACTUAL published results / official ranks
+# establish entrants; simulated opponents never become a fixture title.
+# Pool positions inferred from complete scores are provisional until the
+# tournament organiser confirms any special tie-break rules.
+_KNOCKOUT_ROUTES = {
+    51:(('W',44),('W',43)),52:(('L',44),('L',43)),
+    53:(('W',46),('W',45)),54:(('L',46),('L',45)),
+    55:(('W',47),('W',48)),56:(('L',47),('L',48)),
+    57:(('W',49),('W',50)),58:(('L',49),('L',50)),
+    63:(('L',56),('L',58)),64:(('L',52),('L',54)),
+    65:(('W',56),('W',58)),66:(('W',52),('W',54)),
+    67:(('L',55),('L',57)),68:(('L',51),('L',53)),
+    69:(('W',51),('W',53)),71:(('W',55),('W',57)),
+    72:(('L',64),('L',63)),74:(('W',64),('W',63)),
+    75:(('L',68),('L',67)),76:(('L',66),('L',65)),
+    77:(('W',68),('W',67)),78:(('W',66),('W',65)),
+    79:(('L',69),('L',71)),80:(('W',69),('W',71))}
+
+
+def infer_pool_positions(results, official=None):
+    positions={g:{} for g in 'ABCD'}
+    for group in 'ABCD':
+        fixture=[f for f in M[:40] if f['stage']=='Group '+group]
+        if all(f['game'] in results for f in fixture):
+            stats={team:{'pts':0,'gd':0} for team in G[group]}
+            for f in fixture:
+                r=results[f['game']];a,b=r['left'],r['right']
+                stats[f['a']]['pts']+=3 if a>b else 2 if a==b else 1
+                stats[f['b']]['pts']+=3 if b>a else 2 if b==a else 1
+                stats[f['a']]['gd']+=a-b;stats[f['b']]['gd']+=b-a
+            ranked=sorted(stats,key=lambda t:(-stats[t]['pts'],-stats[t]['gd'],t))
+            for i,team in enumerate(ranked):
+                # On exact points/GD ties, do not make up an organiser tie-break.
+                key=(stats[team]['pts'],stats[team]['gd'])
+                ties=[t for t in ranked if (stats[t]['pts'],stats[t]['gd'])==key]
+                if len(ties)==1:positions[group][i+1]=team
+        # An organiser-confirmed position takes precedence over inferred standings.
+        for rank,team in (official or {}).get(group,{}).items():
+            for old_rank,old_team in list(positions[group].items()):
+                if old_team==team and old_rank!=rank:del positions[group][old_rank]
+            positions[group][rank]=team
+    return positions
+
+
+def infer_known_matchups(results, official=None):
+    '''Return known light/dark cap teams for the published bracket only.
+
+    No opponent is guessed from probabilities or team strength. Full pool
+    standings (or organiser ranks) resolve R16 seeds; a later round resolves
+    only after upstream winners/losers are recorded.
+    '''
+    ranks=infer_pool_positions(results,official)
+    known={}
+    def seed(value):
+        m=re.fullmatch(r'([1-5])([ABCD])',value)
+        return ranks[m.group(2)].get(int(m.group(1)),'') if m else ''
+    def winner_or_loser(code,game):
+        pair=known.get(game,{})
+        a,b=pair.get('light',''),pair.get('dark','')
+        if not a or not b or game not in results:return ''
+        delta=results[game]['left']-results[game]['right']
+        if delta==0:return ''
+        return (a if delta>0 else b) if code=='W' else (b if delta>0 else a)
+    for m in M:
+        g=m['game'];r=results.get(g,{})
+        a=m['a'] if g<=40 else seed(m['a'])
+        b=m['b'] if g<=40 else seed(m['b'])
+        if g in _KNOCKOUT_ROUTES:
+            sides=_KNOCKOUT_ROUTES[g]
+            a=winner_or_loser(*sides[0]);b=winner_or_loser(*sides[1])
+        # Scored fixtures can supply explicit team IDs before upstream matches
+        # are reported, but cannot silently contradict a complete bracket.
+        for fld,discovered,entered in (('light',a,r.get('left_team','')),('dark',b,r.get('right_team',''))):
+            if entered and discovered and entered!=discovered:
+                raise ValueError(f'G{g}: entered {fld} team {entered!r} disagrees with published bracket team {discovered!r}')
+        a=a or r.get('left_team','');b=b or r.get('right_team','')
+        known[g]={'light':a,'dark':b}
+    # Fifth-place pool placement depends on all six games being scored.
+    fifth_games=(41,42,59,60,61,62)
+    if all(g in results and known[g]['light'] and known[g]['dark'] for g in fifth_games):
+        fifthteams=[ranks[g].get(5,'') for g in 'ABCD']
+        if all(fifthteams):
+            pts={t:0 for t in fifthteams};gd={t:0 for t in fifthteams}
+            for g in fifth_games:
+                l,d=known[g]['light'],known[g]['dark'];r=results[g];a,b=r['left'],r['right']
+                pts[l]+=3 if a>b else 2 if a==b else 1
+                pts[d]+=3 if b>a else 2 if b==a else 1
+                gd[l]+=a-b;gd[d]+=b-a
+            ordered=sorted(fifthteams,key=lambda t:(-pts[t],-gd[t],t))
+            if len(set((pts[t],gd[t]) for t in ordered))==4:
+                for game,lidx,ridx in [(70,2,3),(73,0,1)]:
+                    known[game]={'light':ordered[lidx],'dark':ordered[ridx]}
+    return known
+
+
+def rangi_opponent(games, known):
+    '''Name an opponent only for one unambiguous Rangitoto game.'''
+    named=[]
+    for g in games:
+        m=known.get(g,{})
+        a,b=m.get('light',''),m.get('dark','')
+        if a=='Rangitoto College' and b and b!=a:
+            named.append({'game':g,'opponent':b,'light':a,'dark':b})
+        elif b=='Rangitoto College' and a and a!=b:
+            named.append({'game':g,'opponent':a,'light':a,'dark':b})
+    return named[0] if len(named)==1 else None
+
+
 def icescape(s):return str(s).replace('\\','\\\\').replace(';','\\;').replace(',','\\,').replace('\n','\\n')
 def fold(line):
     output=[];b=''
@@ -268,7 +376,7 @@ def save_calendar(events,filename,calname,color=None):
     lines.append('END:VCALENDAR')
     Path(filename).write_bytes(('\r\n'.join(fold(s) for s in lines)+'\r\n').encode('utf8'))
 
-def events_from_state(state,results):
+def events_from_state(state,results,known):
     games=state['game_probabilities'];events=[]
     for g in [8,20,29,38]:
         m=M[g-1];dt=datetime.fromisoformat(m['date']+'T'+m['perth']).replace(tzinfo=PERTH)
@@ -290,15 +398,18 @@ def events_from_state(state,results):
             p=100.0;b='CONFIRMED';sym,col,_=BANDS[b]
         elif p>=99.995:
             b='CONFIRMED';sym,col,_=BANDS[b]
+        matchup=rangi_opponent(gg,known)
         parts=', '.join('G'+str(g) for g in gg)
+        shown=(f'G{matchup["game"]} vs {matchup["opponent"]}' if matchup else parts)
         score_txt='; '.join(f'G{g} {results[g]["left"]}-{results[g]["right"]}' for g in reported_rangi)
         status='CONFIRMED' if isplayed or p>=99.999 else 'TENTATIVE'
-        txt=f'{sym} RANGI {"RESULT" if isplayed else b} {p:.1f}% | Perth {s["perth_time"]} / NZ {nz_dt.strftime("%H:%M")} | {parts}'
+        txt=f'{sym} RANGI {"RESULT" if isplayed else b} {p:.1f}% | Perth {s["perth_time"]} / NZ {nz_dt.strftime("%H:%M")} | {shown}'
         if score_txt:txt+=' | '+score_txt
         desc=(f'Rangitoto is scheduled in this kickoff with model probability {p:.2f}%. Status: {"played" if isplayed else "conditional"}.\n'
           f'Perth: {dt:%a %d %b %Y %H:%M} AWST.\nNZ: {nz_dt:%a %d %b %Y %H:%M} NZDT.\n'
           f'Possible games: {parts}. Venue(s): {" / ".join(s["venues"])}.\n'
-          f'Per-game probabilities: {json.dumps(s["by_game"])}.\nPool-finish probability contributions: {json.dumps(s["by_pool_finish"])}.\n'
+          +(f'Known matchup from published scores (pool ranking provisional until organiser confirmed): G{matchup["game"]}: {matchup["light"]} (LIGHT) vs {matchup["dark"]} (DARK).\n' if matchup else '')
+          + f'Per-game probabilities: {json.dumps(s["by_game"])}.\nPool-finish probability contributions: {json.dumps(s["by_pool_finish"])}.\n'
           f'Themed colours within a single feed depend on client calendar support.\n'
           'Results supplied by operator; model estimates based on judgemental ratings. Draw '+F.BASE)
         events.append({'uid':'2026-rangitoto-allpath-'+dt.strftime('%Y%m%d-%H%M')+'@rangi-waterpolo-2026',
@@ -307,7 +418,7 @@ def events_from_state(state,results):
             'band':b,'color':col})
     return events
 
-def write_site_data(state,events,results):
+def write_site_data(state,events,results,known):
     """Create the browser data as a standalone JS file, including for local preview.
     Keep the HTML/CSS/JS design untouched after results updates.
     """
@@ -334,21 +445,30 @@ def write_site_data(state,events,results):
             elif all('SF' in t for t in stages):detail='Semifinal / classification'
             else:detail=' / '.join(dict.fromkeys(stages))
             title=(' / '.join('Game '+str(g) for g in games))
+            matchup=rangi_opponent(games,known)
+            if matchup:
+                title=f'G{matchup["game"]} vs {matchup["opponent"]}'
+                detail+=' | Opponent inferred from published results (verify organiser standings)'
             if any(g in results and ('Rangitoto College' in (results[g]['left_team'],results[g]['right_team'])) for g in games):
                 for g in games:
                     if g in results and ('Rangitoto College' in (results[g]['left_team'],results[g]['right_team'])):
                         r=results[g]
                         detail+=' | Result (light vs dark): '+str(r['left'])+'-'+str(r['right'])
+        opponent_details=rangi_opponent(games,known) if not pool else None
         data.append({'id':e['uid'],'date_perth':dt.strftime('%Y-%m-%d'),'time_perth':dt.strftime('%H:%M'),
            'date_nz':nz.strftime('%Y-%m-%d'),'time_nz':nz.strftime('%H:%M'),
            'title':title,'stage':detail,'games':games,
            'probability':round(100 if (pool or e['status']=='CONFIRMED') else float(slots[(dt.strftime('%Y-%m-%d'),dt.strftime('%H:%M'))]['probability']),2),
            'category':e['band'].lower(),'venue':e['venue'],'confirmed':e['status']=='CONFIRMED',
-           'played':bool(r),'full_title':e['summary']})
+           'played':bool(r),'full_title':e['summary'],
+           'opponent':opponent_details['opponent'] if opponent_details else (opp if pool else ''),
+           'matchup':opponent_details or {},
+           'opponent_basis':'published-results-provisional' if opponent_details else ('scheduled-pool' if pool else '')})
     generated=datetime.now(timezone.utc).isoformat(timespec='seconds')
     obj={'generated_utc':generated,'reported_results':state['reported_results'],
          'simulations':state['runs'],'pool_position_probabilities':state['rank_probabilities'],
          'events':data,
+         'known_matchups':{str(g):m for g,m in known.items() if m['light'] or m['dark']},
          'fixtures':[{'game':m['game'],'perth_date':m['date'],'perth_time':m['perth'],
                       'stage':m['stage'],'light_caps':m['a'],'dark_caps':m['b'],'venue':m['venue']} for m in M],
          'teams':list(NAMES),'groups':dict(G),
@@ -365,12 +485,12 @@ def write_site_data(state,events,results):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--results',default=str(DIR/'results.csv'));p.add_argument('--runs',type=int,default=300000);p.add_argument('--seed',type=int,default=20261201);p.add_argument('--official-ranks',default=str(DIR/'official_ranks.csv'))
     a=p.parse_args();results=load_results(a.results);official=load_official_ranks(a.official_ranks)
-    st=simulate(results,a.runs,a.seed,official);events=events_from_state(st,results)
+    st=simulate(results,a.runs,a.seed,official);known=infer_known_matchups(results,official);events=events_from_state(st,results,known)
     save_calendar(events,DIR/'rangi.ics','Rangitoto 2026 - All games conditional probability')
     for band,name in [('CONFIRMED','confirmed.ics'),('LIKELY','green.ics'),('POSSIBLE','orange.ics'),('UNLIKELY','red.ics')]:
         save_calendar([e for e in events if e['band']==band],DIR/name,f'Rangitoto 2026 - {band}',BANDS[band][1:])
     (DIR/'stats.json').write_text(json.dumps(st,indent=2)+'\n',encoding='utf8')
-    write_site_data(st,events,results)
+    write_site_data(st,events,results,known)
     print('Simulations:',st['runs'],'surviving:',st['surviving_runs'],'matches supplied:',len(results))
     print('Pool rank:',st['rank_probabilities'],'playoff slots:',len(st['time_slots']),'events:',len(events))
     for slot in st['time_slots']:

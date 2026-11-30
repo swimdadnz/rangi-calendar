@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0a315c">
   <meta name="description" content="Rangitoto College at the 2026 Trans-Tasman Water Polo Tournament: confirmed matches, probability-weighted playoff times and a live calendar subscription.">
   <title>Rangitoto Water Polo | Trans-Tasman 2026</title>
-  <link rel="stylesheet" href="styles.css?v=20261201-reset1">
+  <link rel="stylesheet" href="styles.css?v=20261201-opponents1">
 </head>
 <body>
   <header class="hero">
@@ -74,6 +74,7 @@
           <span class="legend-item"><i class="swatch possible"></i><b>Possible</b><small>10% to under 30%</small></span>
           <span class="legend-item"><i class="swatch unlikely"></i><b>Unlikely</b><small>Under 10%</small></span>
         </div>
+        <p id="calendarDraftWarning" class="calendar-draft-warning" role="status" hidden>Local draft opponent preview: this match is inferred from scores saved on this phone. The public calendar, probabilities and subscriptions are unchanged until you publish results.csv to GitHub and deployment completes.</p>
         <div class="calendar-tools">
           <span class="tz-note" id="tzNote">Showing Perth (AWST, UTC+8) times. For Auckland, add five hours; the subscription adjusts automatically.</span>
           <button class="text-button" type="button" id="toggleMonth" aria-expanded="false">Show full month <span aria-hidden="true">&#8595;</span></button>
@@ -110,7 +111,7 @@
         <div>
           <p class="eyebrow crimson">2026 TRANS-TASMAN TOURNAMENT / SCORES</p>
           <h2>Fixtures <em>&amp; results.</em></h2>
-          <p class="results-intro">See light- and dark-cap allocations for all 80 games. Enter final scores, check which ones are confirmed online, then export a complete <code>results.csv</code> for GitHub. Published scores remain editable; you can correct an error or deliberately clear a score.</p>
+          <p class="results-intro">See light- and dark-cap allocations for all 80 games. Enter final scores, check which ones are confirmed online, then export a complete <code>results.csv</code> for GitHub. Scores on this phone are drafts until published; Check &amp; sync compares your entries with results in the deployed calendar.</p>
         </div>
         <div class="results-timezone">
           <p class="control-label">SHOW GAME TIMES IN</p>
@@ -120,28 +121,12 @@
           </div>
         </div>
       </div>
-      <div class="results-notice" role="note">
-        <strong>Scores on this phone are drafts until published.</strong> Check &amp; sync compares your entries with results in the <em>deployed calendar</em>. A match is marked <strong>Confirmed online</strong> but remains editable. Local scores not yet online are marked <strong>Awaiting publication</strong>. When local and published scores differ, choose which version to keep before export. The public calendar updates only after a GitHub commit and successful deployment. For a full clean-up, open <strong>Testing or mistake? Clear results / reset everything</strong> below.
-      </div>
       <div class="results-summary" id="resultsSummary" aria-live="polite"></div>
       <div class="results-actionbar">
         <button type="button" id="syncResults" class="btn btn-outline">Check &amp; sync online scores</button>
         <button type="button" id="downloadResults" class="btn btn-navy">Download results.csv</button>
-        <button type="button" id="copyResults" class="btn btn-outline">Copy CSV for GitHub</button>
-        <a class="btn btn-outline" id="openGitHubResults" href="#" target="_blank" rel="noopener noreferrer" hidden>Open results.csv on GitHub</a>
         <button type="button" id="discardDraft" class="results-link-button">Discard local edits</button>
       </div>
-      <details class="reset-tools" id="resetTools">
-        <summary>Testing or mistake? Clear results / reset everything</summary>
-        <p><strong>Clear one result:</strong> Use <em>Clear this game score</em> in that fixture, then <em>Approve removal</em> if it was already published. Export the cumulative CSV; the removed game will be omitted and all other results preserved.</p>
-        <p><strong>Reset ALL published results:</strong> The controls below prepare a header-only <code>results.csv</code> and remove local test entries from this device. This is intentionally separate from routine results export. <strong>The public calendar will not change until you replace results.csv on GitHub and the Pages deployment finishes.</strong></p>
-        <div class="reset-actions">
-          <button type="button" id="resetAllResults" class="btn btn-outline btn-reset">Reset all — download blank results.csv</button>
-          <button type="button" id="copyBlankResults" class="btn btn-outline">Copy blank CSV for GitHub</button>
-          <button type="button" id="cancelReset" class="btn btn-outline" hidden>Cancel pending reset on this phone</button>
-        </div>
-        <p class="reset-caveat">A reset affects every public result, not just Rangitoto games. If you have entered trial standings in <code>official_ranks.csv</code>, clear that file separately to restore the fully unconditioned model. Other devices can retain unpublished local drafts; ask their users to discard these after a test reset.</p>
-      </details>
       <p id="onlineSyncMessage" class="results-online-sync" role="status" aria-live="polite">Online scores have not been checked yet. Press Check &amp; sync before exporting; every export also checks automatically.</p>
       <div class="results-filterbar">
         <label>Show
@@ -167,14 +152,22 @@
           <li>Enter scores on this device. Both cap-side scores are required; for playoffs, explicitly select each actual school. Your changes remain private to this browser.</li>
           <li>Tap <strong>Check &amp; sync online scores</strong>. A match with the published calendar is marked <strong>Confirmed online</strong>, without locking any cells. If a result is missing online, it stays <strong>Awaiting publication</strong>. If a score differs, compare both versions and choose <strong>Use online score</strong> or <strong>Keep my correction</strong>. A correction requires confirmation before export.</li>
           <li>Tap <strong>Download results.csv</strong> and save it to Files/Downloads. It contains all previously published results plus local changes. The site re-checks the live calendar first and blocks unresolved conflicts or network errors.</li>
-          <li>Open your GitHub repository in your phone's browser. Choose <strong>Add file &gt; Upload files</strong>, select <code>results.csv</code>, and commit to <code>main</code>. If the browser does not offer file upload or refuses to replace the existing filename, use the copy-and-paste method below.</li>
-          <li>Alternatively, tap <strong>Copy CSV for GitHub</strong>, open the repo's existing <code>results.csv</code>, choose Edit (pencil), replace the entire text and commit.</li>
+          <li>Open your GitHub repository in your phone's browser. Choose <strong>Add file &gt; Upload files</strong>, select <code>results.csv</code>, replace the repository file and commit to <code>main</code>. Check that you are replacing the existing file rather than creating a duplicate.</li>
           <li>Wait for <strong>Actions &gt; Publish updated Rangitoto calendar</strong> to succeed. Then come back and tap <strong>Check &amp; sync online scores</strong>. Scores that match will show <strong>Confirmed online</strong>. Pending scores mean the published calendar does not yet reflect them; try again after deployment. Subscribers may refresh later.</li>
         </ol>
         <p><strong>Deleting an individual result:</strong> Tap <strong>Clear this game score</strong>, then <strong>Approve removal</strong> if it is already online. Export and commit the new cumulative CSV. The cleared game disappears from the export; the other games are retained.</p>
-        <p><strong>Reset all test scores:</strong> Open <strong>Testing or mistake? Clear results / reset everything</strong>, then choose <strong>Reset all — download blank results.csv</strong> or <strong>Copy blank CSV for GitHub</strong>. Confirm twice, replace the entire <code>results.csv</code> file in GitHub (keeping its header), and commit. Wait for Actions deployment; then press <strong>Check &amp; sync online scores</strong>. A pending reset on this phone will show blanks until confirmed or cancelled. If you tested official rankings, separately clear <code>official_ranks.csv</code>.</p>
         <p><strong>Corrections:</strong> A published score remains editable. Editing it creates a correction draft; the site will show both scores and require you to approve the change before exporting it. If another device has published different results, you must resolve that conflict instead of silently overwriting it. Browser drafts are per device; GitHub remains the source of truth for published data. An explicit correction is not a GitHub security permission.</p>
-        <p><strong>Playoff teams:</strong> Before pool standings are final, the draw lists seeds such as 2A and 3C. Select the actual light- and dark-cap schools when known. Inferred schools from complete scores are provisional until you verify against the organiser's official ladder.</p>
+        <p><strong>Playoff opponents and the calendar:</strong> As soon as the published results establish a matchup, the wall calendar and subscribed feed show the game number and named opponent, e.g. <strong>G50 vs Scotch College</strong>. If you enter full pool results only on this phone, the wall calendar may show a clearly labelled <strong>local draft preview</strong>; public calendar probabilities and subscribers change only after the CSV is committed and deployed. Group rankings derived from scores are provisional until confirmed by the organiser.</p>
+      <details class="reset-tools" id="resetTools">
+        <summary>Testing or mistake? Clear results / reset everything</summary>
+        <p><strong>Clear one result:</strong> Use <em>Clear this game score</em> in that fixture, then <em>Approve removal</em> if it was already published. Export the cumulative CSV; the removed game will be omitted and all other results preserved.</p>
+        <p><strong>Reset ALL published results:</strong> The controls below prepare a header-only <code>results.csv</code> and remove local test entries from this device. This is intentionally separate from routine results export. <strong>The public calendar will not change until you replace results.csv on GitHub and the Pages deployment finishes.</strong></p>
+        <div class="reset-actions">
+          <button type="button" id="resetAllResults" class="btn btn-outline btn-reset">Reset all — download blank results.csv</button>
+          <button type="button" id="cancelReset" class="btn btn-outline" hidden>Cancel pending reset on this phone</button>
+        </div>
+        <p class="reset-caveat">A reset affects every public result, not just Rangitoto games. If you have entered trial standings in <code>official_ranks.csv</code>, clear that file separately to restore the fully unconditioned model. Other devices can retain unpublished local drafts; ask their users to discard these after a test reset.</p>
+      </details>
       </details>
     </section>
   </main>
@@ -186,7 +179,7 @@
   <dialog id="gameDialog" class="game-dialog" aria-labelledby="gameTitle"><div class="dialog-inner"><button type="button" id="closeDialog" class="dialog-close" aria-label="Close details">&times;</button><span id="gameType" class="dialog-type"></span><h3 id="gameTitle"></h3><div id="gameDetails" class="game-details"></div><button type="button" class="btn btn-navy dialog-dismiss" id="dismissDialog">Close details</button></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="site-data.js"></script>
-  <script src="app.js?v=20261201-reset1" defer></script>
-  <script src="results.js?v=20261201-reset1" defer></script>
+  <script src="app.js?v=20261201-opponents1" defer></script>
+  <script src="results.js?v=20261201-opponents1" defer></script>
 </body>
 </html>

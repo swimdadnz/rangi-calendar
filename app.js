@@ -12,6 +12,7 @@
   const toast = document.getElementById('toast');
   let zone = 'perth';
   let fullMonth = false;
+  let localOpponents = {};
   try { zone = localStorage.getItem('rangiTimezone') === 'nz' ? 'nz' : 'perth'; } catch (_) {}
   if (!source || !Array.isArray(source.events)) {
     root.textContent = 'Calendar data is not available. Re-run update_feed.py to regenerate site-data.js.';
@@ -25,15 +26,27 @@
   function addDays(d, n) { const x = new Date(d); x.setUTCDate(x.getUTCDate() + n); return x; }
   function niceDate(date) { const d = parseDay(date); return DAY[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MONTH[d.getUTCMonth()] + ' 2026'; }
   function make(tag, className, text) { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el; }
+  function shownMatch(e){
+    const alternatives=(e.games||[]).map(g=>localOpponents[g]).filter(Boolean);
+    // An opponent displayed in the source snapshot is already published;
+    // only a different locally inferred result needs a draft banner.
+    const draft=alternatives.length===1 && alternatives[0].opponent!==e.opponent ? alternatives[0] : null;
+    if(!draft)return {title:e.title,venue:e.venue,draft:null};
+    const game=(source.fixtures||[]).find(f=>f.game===draft.game);
+    return {title:'G'+draft.game+' vs '+draft.opponent,
+      venue:game?game.venue:e.venue,draft};
+  }
   function cellEvent(e) {
-    const card = make('button', 'event ' + e.category);
+    const info=shownMatch(e);
+    const card = make('button', 'event ' + e.category + (info.draft ? ' local-draft' : ''));
     card.type = 'button';
     const header = make('div', 'event-head');
     header.append(make('span', 'event-time', e[zone === 'nz' ? 'time_nz' : 'time_perth']));
     header.append(make('span', 'event-prob', e.category === 'confirmed' ? 'FIXED' : e.probability.toFixed(1) + '%'));
-    card.append(header, make('div', 'event-title', e.title), make('div', 'event-venue', e.venue));
-    card.title = 'View details: ' + e.full_title;
-    card.setAttribute('aria-label', e.title + ', ' + (zone === 'nz' ? niceDate(e.date_nz) + ' NZDT ' + e.time_nz : niceDate(e.date_perth) + ' AWST ' + e.time_perth) + ', ' + (e.category === 'confirmed' ? 'confirmed' : e.probability.toFixed(1) + ' percent'));
+    card.append(header, make('div', 'event-title', info.title), make('div', 'event-venue', info.venue));
+    if(info.draft)card.append(make('div','event-draft-tag','LOCAL DRAFT · not published')); 
+    card.title = 'View details: ' + (info.draft ? info.title+' (local draft, not published)' : e.full_title);
+    card.setAttribute('aria-label', info.title + (info.draft ? ', local draft preview not published' : '') + ', ' + (zone === 'nz' ? niceDate(e.date_nz) + ' NZDT ' + e.time_nz : niceDate(e.date_perth) + ' AWST ' + e.time_perth) + ', ' + (e.category === 'confirmed' ? 'confirmed' : e.probability.toFixed(1) + ' percent'));
     card.addEventListener('click', () => openDetails(e));
     return card;
   }
@@ -42,6 +55,8 @@
     tzPerth.classList.toggle('active', zone === 'perth');
     tzNZ.setAttribute('aria-pressed', String(zone === 'nz'));
     tzPerth.setAttribute('aria-pressed', String(zone === 'perth'));
+    const draftWarning=document.getElementById('calendarDraftWarning');
+    if(draftWarning)draftWarning.hidden=!source.events.some(e=>shownMatch(e).draft);
     document.getElementById('tzNote').textContent = zone === 'nz'
       ? 'Showing Auckland (NZDT) times. Perth evening games may appear the following day in New Zealand.'
       : 'Showing Perth (AWST) times. For Auckland, add five hours; the calendar subscription adjusts automatically.';
@@ -74,14 +89,22 @@
   }
   function openDetails(e) {
     document.getElementById('gameType').textContent = categories[e.category] + (e.played ? ' / result recorded' : ' / ' + e.probability.toFixed(1) + '%');
-    document.getElementById('gameTitle').textContent = e.title;
+    const info=shownMatch(e);
+    document.getElementById('gameTitle').textContent = info.title;
     const dl = document.getElementById('gameDetails'); dl.replaceChildren();
     const lines = [
       ['Stage',e.stage], ['Perth',niceDate(e.date_perth) + ' / ' + e.time_perth + ' AWST'],
       ['New Zealand',niceDate(e.date_nz) + ' / ' + e.time_nz + ' NZDT'],
-      ['Venue',e.venue], ['Game number(s)',e.games.map(g=>'G'+g).join(' or ')],
+      ['Venue',info.venue], ['Game number(s)',e.games.map(g=>'G'+g).join(' or ')],
       ['Match chance',e.category === 'confirmed' ? 'Confirmed at this time' : e.probability.toFixed(1) + '% across all paths']
     ];
+    if(info.draft){
+      lines.push(['Opponent source','LOCAL DRAFT from scores on this phone; not yet published. Public probabilities may be outdated.']);
+      lines.push(['Light / dark caps',info.draft.light+' (light) vs '+info.draft.dark+' (dark)']);
+    }else if(e.matchup && e.matchup.opponent){
+      lines.push(['Opponent','vs '+e.matchup.opponent+' (inferred from published results; verify organiser standings)']);
+      lines.push(['Light / dark caps',e.matchup.light+' (light) vs '+e.matchup.dark+' (dark)']);
+    }
     for (const [label,value] of lines) {const row=make('div','detail-row');row.append(make('dt','',label),make('dd','',value));dl.append(row);}
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open','');
@@ -104,6 +127,10 @@
     try {await navigator.clipboard.writeText(url.href);message('Subscription URL copied');}
     catch (_) {const input=document.createElement('input');input.value=url.href;document.body.append(input);input.select();
       try {document.execCommand('copy');message('Subscription URL copied');} catch (_) {message('Select and copy the URL shown above.');} input.remove();}
+  });
+  window.addEventListener('rangi:local-matchups',event => {
+    localOpponents=(event.detail && event.detail.byGame)||{};
+    render();
   });
   window.addEventListener('rangi:published-data',event => {
     if(!event.detail || !Array.isArray(event.detail.events))return;

@@ -100,7 +100,9 @@
     if (sameGameRecord(game,rec,published.get(game) || emptyRecord())) delete edits[game];
     else edits[game]=rec;
     saveDrafts();
+    refreshTeams();
     updateSummary();
+    broadcastLocalMatchups();
   }
   function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
   function fmt(f){
@@ -123,8 +125,9 @@
       left.points+=a>b?3:a===b?2:1;right.points+=b>a?3:a===b?2:1;
     }
     const ordered=[...st.values()].sort((a,b)=>b.points-a.points || (b.gf-b.ga)-(a.gf-a.ga) || b.gf-a.gf || a.team.localeCompare(b.team));
-    // This is a provisional calculation; the organiser's tiebreak may differ.
-    return ordered.map(x=>x.team);
+    // The public generator also declines to infer a rank on exact points/GD
+    // ties. Do not show an apparently known matchup from a guessed tie-break.
+    return ordered.map(x=>ordered.filter(y=>y.points===x.points && (y.gf-y.ga)===(x.gf-x.ga)).length===1 ? x.team : '');
   }
   const route = {
     51:[['W',44],['W',43]],52:[['L',44],['L',43]],53:[['W',46],['W',45]],54:[['L',46],['L',45]],
@@ -178,6 +181,25 @@
       }
     }
     return {slots,ranks};
+  }
+  // The wall calendar can preview inferred opponents from unsent phone scores,
+  // but that preview is always marked LOCAL DRAFT. Published probabilities are
+  // never recomputed in the browser; GitHub remains the public source of truth.
+  function broadcastLocalMatchups(){
+    const byGame={};
+    if(!pendingReset && Object.keys(edits).length){
+      const slots=resolveAll().slots;
+      for(const fixture of fixtures){
+        if(fixture.game<=40)continue;
+        const m=slots[fixture.game]||{};
+        if(m.light==='Rangitoto College' && m.dark && m.dark!=='Rangitoto College'){
+          byGame[fixture.game]={game:fixture.game,opponent:m.dark,light:m.light,dark:m.dark};
+        }else if(m.dark==='Rangitoto College' && m.light && m.light!=='Rangitoto College'){
+          byGame[fixture.game]={game:fixture.game,opponent:m.light,light:m.light,dark:m.dark};
+        }
+      }
+    }
+    window.dispatchEvent(new CustomEvent('rangi:local-matchups',{detail:{byGame}}));
   }
   let resolved=resolveAll();
   function getFixtureStatus(game){
@@ -323,6 +345,7 @@
     nz.classList.toggle('active',zone==='nz');perth.classList.toggle('active',zone==='perth');
     nz.setAttribute('aria-pressed',String(zone==='nz'));perth.setAttribute('aria-pressed',String(zone==='perth'));
     updateSummary();
+    broadcastLocalMatchups();
   }
   function refreshTeams(){
     resolved=resolveAll();
@@ -380,7 +403,7 @@
   list.addEventListener('change',function(ev){
     const el=ev.target;if(!el.matches('[data-field]'))return;
     if(el.matches('select[data-field]'))editGame(Number(el.dataset.game),el.dataset.field,el.value);
-    refreshTeams();updateSummary();
+    refreshTeams();updateSummary();broadcastLocalMatchups();
   });
   document.getElementById('resultsFilter').addEventListener('change',ev=>{filter=ev.target.value;renderList();});
   document.getElementById('resultsSearch').addEventListener('input',ev=>{query=ev.target.value.trim().toLowerCase();renderList();});
@@ -522,34 +545,23 @@
     link.href=url;link.download='results.csv';document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
-  async function copyCSV(csv){
-    try{await navigator.clipboard.writeText(csv);}
-    catch(_){
-      const temp=node('textarea');temp.value=csv;document.body.append(temp);temp.select();
-      if(!document.execCommand('copy'))throw new Error('Clipboard unavailable. Please download results.csv instead.');temp.remove();
-    }
-  }
-  async function resetAll(mode){
+  async function resetAll(){
     await checkOnlineScores(); // fail closed if latest public state is unavailable
     const publicCount=published.size,localCount=Object.keys(edits).length;
     const warning='RESET ALL RESULTS: this will prepare a header-only results.csv that deletes ALL '+publicCount+' currently published scores when you replace the file in GitHub. '+localCount+' local change(s) on this device will also be discarded. The public calendar will NOT reset until the GitHub commit is deployed. Continue?';
     if(!window.confirm(warning))return;
     if(!window.confirm('Final confirmation: RESET ALL TO BLANK? This is intended for test clean-up and deliberate corrections, not normal score entry.'))return;
-    if(mode==='copy')await copyCSV(BLANK_CSV);
-    else downloadCSV(BLANK_CSV);
+    downloadCSV(BLANK_CSV);
     // Keep a local reset marker so old published scores do not pop back up
     // while GitHub Actions and subscribing calendars are catching up.
     pendingReset={originVersion:onlineVersion,requestedAt:new Date().toISOString()};
     saveReset();for(const id of Object.keys(edits))delete edits[id];approvals.clear();
     saveDrafts();renderList();
-    const action=mode==='copy'?'Copied the blank CSV. Replace all contents of results.csv in GitHub.':'Downloaded a BLANK results.csv. Replace the existing file in GitHub (or paste from the reset copy button).';
+    const action='Downloaded a BLANK results.csv. Replace the existing file in GitHub.';
     feedback(action+' Once GitHub Actions finishes, tap Check & sync online scores. If you change your mind, use Cancel pending reset on this phone.');
   }
   document.getElementById('resetAllResults').addEventListener('click',async function(){
-    try{await resetAll('download');}catch(err){feedback('Reset could not be prepared: '+err.message,true);}
-  });
-  document.getElementById('copyBlankResults').addEventListener('click',async function(){
-    try{await resetAll('copy');}catch(err){feedback('Reset could not be prepared: '+err.message,true);}
+    try{await resetAll();}catch(err){feedback('Reset could not be prepared: '+err.message,true);}
   });
   document.getElementById('cancelReset').addEventListener('click',function(){
     if(!pendingReset)return;
@@ -564,28 +576,12 @@
       feedback('Downloaded results.csv containing '+count+' cumulative results verified against the current deployed calendar. Commit to GitHub to publish; then Check & sync again after Actions completes.');
     }catch(e){feedback('Download stopped: '+e.message,true);}
   });
-  document.getElementById('copyResults').addEventListener('click',async function(){
-    try{
-      const {csv,count}=await verifiedCSV();
-      await copyCSV(csv);
-      feedback('Copied '+count+' cumulative results. Replace the full contents of results.csv in GitHub, then commit.');
-    }catch(e){feedback('Copy stopped: '+e.message,true);}
-  });
   document.getElementById('discardDraft').addEventListener('click',function(){
     if(!Object.keys(edits).length)return;
     if(!window.confirm('Discard the unsent changes saved on this device? Published results will remain.'))return;
     for(const key of Object.keys(edits))delete edits[key];approvals.clear();staleDraft=false;saveDrafts();renderList();
     feedback('Local changes discarded; showing published results again.');
   });
-  function githubEditURL(){
-    const host=location.hostname.toLowerCase(),m=/^([a-z0-9-]+)\.github\.io$/.exec(host);
-    if(!m)return '';
-    const repo=location.pathname.split('/').filter(Boolean)[0]||m[1]+'.github.io';
-    if(!/^[a-z0-9._-]+$/i.test(repo))return '';
-    return 'https://github.com/'+m[1]+'/'+repo+'/edit/main/results.csv';
-  }
-  const ghURL=githubEditURL();
-  if(ghURL){const link=document.getElementById('openGitHubResults');link.href=ghURL;link.hidden=false;}
   function showPanel(which,updateHash){
     const result=which==='results';
     panelResults.hidden=!result;panelCalendar.hidden=result;

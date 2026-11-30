@@ -5,23 +5,22 @@ A responsive, school-colour-inspired, **unofficial supporter calendar** for Rang
 The site displays a two-week **wall calendar** (or full December), four colour categories, a Perth-default / New Zealand timezone switch, clickable game details, a mobile **Fixtures & Results** entry tab, and read-only subscriptions. A results-driven simulation determines the cumulative chance that Rangitoto plays at each date/time across **all** feasible knockout routes.
 
 
-## Update an already-live GitHub Pages repository (updates-only patch)
+## Update your existing live GitHub Pages site (this patch)
 
-If you already have the previous **Fixtures & Results / reconciled scores** update installed, this **reset-fix updates-only** ZIP contains five changed files:
+This **updates-only ZIP** incorporates the latest score-reset and reconciliation features, plus opponent names in the calendar and the simpler Results screen. Upload these **six files to the repository root**, replacing existing files:
 
-- `index.html`: a new *Testing or mistake? Clear results / reset everything* section and updated instructions;
-- `results.js`: safe individual-score removal, whole-tournament reset, confirmation/reconciliation, and prevention of stale cached scores reappearing;
-- `styles.css`: readable, touch-friendly reset controls;
-- `update_feed.py`: treats header-only CSV and individually blanked rows as intentional deletions;
-- `README.md`: this updated guide.
+- `index.html`: shorter Fixtures & Results introduction, fewer buttons, reset controls moved inside the collapsed **How to publish an update** section, and a visible warning for local-only calendar matchup previews;
+- `results.js`: retains phone drafts, sync, safe corrections and single/all-score reset, removes unused copy/link buttons, and sends local matchup previews to the wall calendar;
+- `app.js`: displays `G50 vs Scotch College` (or the relevant actual opponent) and shows a **LOCAL DRAFT** marker where the matchup comes only from this phone;
+- `update_feed.py`: when *published* results establish a bracket pairing, names that opponent in both the public wall calendar and subscribed `.ics` feed (no need to enter Game 50's final score);
+- `styles.css`: mobile-friendly draft markings and nested collapsed publishing/reset controls;
+- `README.md`: this guide.
 
-All previously released features remain in place, including the 80 fixtures, score entry, two timezones, calendar subscription, 30%/10% colour bands and 15px+ phone text. There is no need to replace `app.js` or the GitHub workflow in an installation that already includes the previous update.
+**Do not overwrite** `results.csv`, `official_ranks.csv`, `fixtures.csv`, `fixture_and_ratings.py` or any previously generated `.ics`, JSON or JS data files. Your existing `.github/workflows/update-calendar.yml` already regenerates all these data files on commit. The workflow and subscription URL do not change. The update assumes your live repository has the earlier 80-game Results tab and Python update workflow installed.
 
-**Upload these files over the corresponding paths at your existing repository root**, retaining the `.github/workflows` directory. This is an update, **not a replacement repository**. The patch deliberately does **not** include `results.csv`, `official_ranks.csv`, `fixtures.csv`, or existing generated `.ics`/JSON files, so it will not reset scores or official pool ranks already in GitHub. Updating `index.html` or `update_feed.py` triggers the existing GitHub Actions deployment and regenerates the calendar and `site-data.js` using *your* repository's current `results.csv`.
+On first load the phone displays **Perth AWST** by default. It retains an existing user's NZDT preference. On phones, text remains at least 15 CSS pixels (roughly 11.25pt), with touch-friendly controls.
 
-On a phone the visible text is **at least 15 CSS pixels** (approximately 11.25 points) in the main calendar and Results tab. Inputs and buttons are larger, and narrow screens present each calendar day in a full-width card. Desktop retains the seven-column wall calendar.
-
-If the Results tab appears stale after committing, first check **Actions** and wait for the Pages deployment to finish, then tap **Check & sync online scores**. A cache-bypassing online check now also runs when the webpage loads.
+**Opponent display rules:** A playoff matchup is named when the **published** full pool results or official positions resolve both schools, or when preceding playoff results resolve the bracket. An example after confirmed Group A/D standings is **G50 vs Scotch College**. Rankings derived from scores are provisional until validated against the tournament organiser. Before results are committed, local scores can trigger a clearly marked **LOCAL DRAFT** opponent preview on that device only; the public probability and calendar feed do not change until GitHub Actions deploys.
 
 ## 1. Publish to GitHub Pages (one-time setup)
 
@@ -72,10 +71,9 @@ Scores are automatically stored **as local drafts on that device**. This is a st
 1. Enter final scores on the **Fixtures & results** tab. You do not need to enter all games: Rangitoto-only results are supported. The export includes all previous published results plus your latest changes.
 2. Tap **Check & sync online scores**. A score that matches the **deployed** calendar shows **Confirmed online** but stays editable. A score that is missing online shows **Awaiting publication**; it is still only on this phone. If an online score differs, the two versions appear together. Choose **Use online score**, or, for a genuine correction, choose **Keep my correction** and approve that override. Re-editing a correction revokes its approval.
 3. Tap **Download results.csv**. The site checks the deployed online data again *before every export* and blocks unresolved conflicts or an unsuccessful online check. Save the file to your phone's Files/Downloads folder. Its name must remain exactly `results.csv`.
-4. Sign into your GitHub repository using your phone browser (not necessarily the GitHub mobile app). Choose **Add file > Upload files**, select the downloaded `results.csv`, and commit. If that menu is unavailable on mobile, request the desktop version of the page. **If GitHub refuses to overwrite the existing `results.csv` via upload**, use step 5 instead.
-5. **Alternative (often easier on a phone):** Tap **Copy CSV for GitHub** on the tournament site, open the existing repository `results.csv` page, choose **Edit** (pencil), select the entire file contents, paste the copied CSV text, then **Commit changes**. The live site offers an **Open results.csv on GitHub** shortcut when hosted on an ordinary `username.github.io/repository` address.
-6. The GitHub Action automatically reruns the probabilities and rebuilds the `.ics` feed at the **same subscription URL**. It does **not** require you to run Python or to edit any other file.
-7. After the GitHub Pages deployment completes, return to the Results tab and tap **Check & sync online scores**. Local entries that now match online results are marked **Confirmed online**. You can still edit them. If the website reports **Awaiting publication**, the public calendar still does not show that score: check the GitHub Action and try the button again once it is deployed. A genuinely different online score must be reviewed, not just waited out.
+4. Sign into your GitHub repository using your phone browser and upload the downloaded file as root-level `results.csv` (use **Add file > Upload files**; request desktop mode if necessary). Ensure it replaces the existing file, then commit to `main`.
+5. GitHub Actions reruns the model, updates the wall calendar and subscribed `.ics` feed at the same URL, and publishes names for any now-known bracket matchups. The subscription will update on recipients' devices according to their calendar application's refresh frequency.
+6. When deployment finishes, return to the Results tab and tap **Check & sync online scores**. Matching scores show **Confirmed online**, and remain editable. Pending scores mean the deployed calendar still does not include them; a genuinely different online result must be reviewed.
 
 **Before exporting:** The phone must be connected so the deployed calendar can be checked. If a result conflicts with the public score, explicitly approve any correction; otherwise the export is refused. Both numeric final scores must be filled in, using light caps first. For playoffs, select both actual school names and record a decisive winner. Invalid or incomplete scores cause the export to stop with a specific list of games needing attention. For matches still in progress, leave both scores blank.
 
@@ -120,7 +118,8 @@ The updater does the following:
 2. Re-simulates all remaining pool matches and knockout paths.
 3. Calculates *unconditional* probabilities of playing each **unique kickoff time** (merging alternative game numbers at the same time).
 4. Removes impossible future times; retains completed matches; marks certainty dark blue.
-5. Exports `rangi.ics`, the four colour feeds and `site-data.js` for the website.
+5. Resolves known opponents from published results and includes them in the wall calendar and subscribed .ics events.
+6. Exports `rangi.ics`, the four colour feeds and `site-data.js` for the website.
 
 ### Model and refresh limitations
 
@@ -171,12 +170,10 @@ This updates *data files only*. It does not replace the designed HTML or stylesh
 The `results.csv` file in the repository is the **complete, authoritative snapshot**, not an incremental upload. Results omitted from it must disappear from the model and calendar when the action is redeployed.
 
 - **Remove one published game:** in **Fixtures & results**, tap **Clear this game score**. For a score already online, tap **Approve removal** in the conflict review, then **Download results.csv** and commit. The deleted game is absent; all other scores remain. Entering two blank score fields is also treated as a removal after deliberate approval, but the dedicated Clear action is safer.
-- **Remove all test scores:** expand **Testing or mistake? Clear results / reset everything** and tap **Reset all — download blank results.csv** (or copy blank CSV). Confirm twice. It exports just the valid header `game,light_score,dark_score,light_team,dark_team`. Replace the *whole* root-level `results.csv` in GitHub and commit. The public calendar does not change until GitHub Actions redeploys.
+- **Remove all test scores:** at the **bottom** of Fixtures & Results, expand **How to publish an update**, then expand **Testing or mistake? Clear results / reset everything** and tap **Reset all — download blank results.csv**. Confirm twice. It exports just the valid header `game,light_score,dark_score,light_team,dark_team`. Replace the *whole* root-level `results.csv` in GitHub and commit. The public calendar does not change until GitHub Actions redeploys.
 - **Check it worked:** tap **Check & sync online scores** after Actions completes. The device automatically clears its pending reset and old draft entries when the deployed `site-data.json` contains zero scores. The wall calendar uses the latest fetched deployed data rather than an older cached data script.
 - **If you changed your mind:** tap **Cancel pending reset on this phone**. This only cancels your phone's reset preview; it cannot undo any GitHub commit.
 - **If you entered trial official pool rankings**, also clear the separate `official_ranks.csv` file. Otherwise the probability model may remain conditioned on those rankings despite blank match scores.
 - **Other users' drafts** are stored separately on their devices. A global reset does not remotely erase their private browser storage; ask them to discard old test drafts after the reset, to prevent them re-submitting trial scores.
-
-**Mobile GitHub alternative:** If replacing a downloaded CSV file proves difficult, use **Copy blank CSV for GitHub**, open `results.csv` in GitHub, tap Edit, replace the file contents with the copied header, then commit. A zero-byte file also currently clears the model, but the header-only file is recommended because it validates the expected schema and keeps future editing predictable.
 
 **Safeguard:** The reset buttons do not access or write to your GitHub account. They prepare data to commit; GitHub repository access and permissions still determine who can publish it. When a score is removed, subscriptions may take time to refresh at the recipient's calendar provider.
