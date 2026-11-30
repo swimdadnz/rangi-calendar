@@ -1,5 +1,11 @@
 ﻿game,light_score,dark_score,light_team,dark_team
+3,18,5,Shore School,Aquinas College
 8,5,10,Kristin School,Rangitoto College
+12,4,21,Hale School,Shore School
+16,8,4,Aquinas College,Kristin School
 20,8,6,Rangitoto College,Hale School
+22,6,4,Aquinas College,Hale School
+26,3,25,Kristin School,Shore School
 29,9,8,Rangitoto College,Aquinas College
+33,5,5,Hale School,Kristin School
 38,15,6,Shore School,Rangitoto College
