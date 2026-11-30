@@ -1,11 +1,21 @@
 ﻿game,light_score,dark_score,light_team,dark_team
+2,10,8,Sacred Heart College,Scotch College
 3,15,10,Shore School,Aquinas College
+6,6,8,Christchurch Boys' High School,Trinity Grammar School
 8,5,10,Kristin School,Rangitoto College
+10,4,21,St Joseph's College,Sacred Heart College
 12,6,12,Hale School,Shore School
+14,7,5,Scotch College,Christchurch Boys' High School
 16,8,3,Aquinas College,Kristin School
+18,8,5,Trinity Grammar School,St Joseph's College
 20,8,4,Rangitoto College,Hale School
+21,3,7,St Joseph's College,Christchurch Boys' High School
 22,5,5,Aquinas College,Hale School
+25,8,8,Trinity Grammar School,Scotch College
 26,2,25,Kristin School,Shore School
 29,10,11,Rangitoto College,Aquinas College
+30,5,15,Christchurch Boys' High School,Sacred Heart College
 33,5,3,Hale School,Kristin School
+34,15,3,Scotch College,St Joseph's College
+37,12,8,Sacred Heart College,Trinity Grammar School
 38,15,3,Shore School,Rangitoto College
