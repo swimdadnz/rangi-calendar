@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a315c">
+  <meta name="description" content="Rangitoto College at the 2026 Trans-Tasman Water Polo Tournament: confirmed matches, probability-weighted playoff times and a live calendar subscription.">
+  <title>Rangitoto Water Polo | Trans-Tasman 2026</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-photo" aria-hidden="true"></div>
+    <div class="topnav shell">
+      <a class="school-lockup" href="https://www.rangitoto.school.nz/sport/water-polo/" target="_blank" rel="noopener noreferrer" aria-label="Rangitoto College official water polo page">
+        <img src="https://www.rangitoto.school.nz/app/uploads/2021/05/logo-light-mobile.png" alt="Rangitoto College crest" class="school-crest">
+        <span><span class="school-wordmark">Rangitoto College</span><span class="school-kicker">WATER POLO</span></span>
+      </a>
+      <span class="unofficial-tag">SUPPORTERS' CALENDAR <span aria-hidden="true">/</span> 2026</span>
+    </div>
+    <div class="hero-content shell">
+      <p class="eyebrow"><span class="eyebrow-line"></span>TRANS-TASMAN WATER POLO TOURNAMENT</p>
+      <h1>Follow every <em>possibility.</em></h1>
+      <p class="hero-copy">Rangitoto College &bull; Perth, Western Australia <span class="hero-dot">&bull;</span> 5&ndash;9 December 2026</p>
+      <div class="hero-actions">
+        <a class="btn btn-white" id="heroSubscribe" href="rangi.ics"><span aria-hidden="true">&#43;</span> Subscribe to calendar</a>
+        <a class="btn btn-ghost" href="#calendar">Explore the draw <span aria-hidden="true">&#8595;</span></a>
+      </div>
+    </div>
+    <p class="hero-photo-credit">Water polo photography: Rangitoto College (2025 National Champions)</p>
+  </header>
+
+  <main>
+    <section class="intro shell" aria-label="Tournament overview">
+      <div class="intro-heading">
+        <p class="eyebrow crimson">THE ROAD TO FINALS</p>
+        <h2>One calendar. <em>Every pathway.</em></h2>
+        <p>Official pool matches are fixed. Playoff holds reflect the probability of Rangitoto appearing at that time across all feasible tournament paths, not a single assumed pool finish.</p>
+      </div>
+      <div class="numbers">
+        <div class="number-card"><span class="number-value" id="statConfirmed">4</span><span class="number-label">Confirmed pool games</span></div>
+        <div class="number-card"><span class="number-value" id="statPotential">21</span><span class="number-label">Potential playoff times</span></div>
+        <div class="number-card"><span class="number-value" id="statSim">300k</span><span class="number-label">Tournament simulations</span></div>
+      </div>
+    </section>
+
+    <section class="calendar-section" id="calendar" aria-label="Tournament calendar">
+      <div class="shell">
+        <div class="calendar-title-row">
+          <div>
+            <p class="eyebrow crimson">MATCH CALENDAR / DECEMBER 2026</p>
+            <h2>December <span>2026</span></h2>
+          </div>
+          <div class="calendar-controls">
+            <div class="control-label">DISPLAY TIMES IN</div>
+            <div class="segmented" role="group" aria-label="Timezone selector">
+              <button id="tzNZ" class="segment active" type="button" aria-pressed="true">New Zealand <small>NZDT</small></button>
+              <button id="tzPerth" class="segment" type="button" aria-pressed="false">Perth <small>AWST</small></button>
+            </div>
+          </div>
+        </div>
+        <div class="legend" aria-label="Likelihood legend">
+          <span class="legend-item"><i class="swatch confirmed"></i><b>Confirmed</b><small>100% scheduled</small></span>
+          <span class="legend-item"><i class="swatch likely"></i><b>Likely</b><small>30% or more</small></span>
+          <span class="legend-item"><i class="swatch possible"></i><b>Possible</b><small>10% to under 30%</small></span>
+          <span class="legend-item"><i class="swatch unlikely"></i><b>Unlikely</b><small>Under 10%</small></span>
+        </div>
+        <div class="calendar-tools">
+          <span class="tz-note" id="tzNote">Showing NZDT (Auckland). Some evening Perth games appear the following day in NZ.</span>
+          <button class="text-button" type="button" id="toggleMonth" aria-expanded="false">Show full month <span aria-hidden="true">&#8595;</span></button>
+        </div>
+        <div class="wall-calendar" role="region" aria-label="Calendar by day">
+          <div class="weekday-head" aria-hidden="true"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+          <div id="calendarGrid" class="day-grid" aria-live="polite"></div>
+        </div>
+        <p class="below-calendar"><b>Reading this calendar:</b> The percentage is your chance of having a match at that start time, including all possible routes to it. Event cards can be opened for the precise game numbers, Perth/NZ times and venue options. Times are tournament start times, not a guarantee of when play finishes.</p>
+      </div>
+    </section>
+
+    <section class="subscribe-section shell" id="subscribe">
+      <div class="subscription-heading">
+        <p class="eyebrow crimson">TAKE THE SCHEDULE WITH YOU</p>
+        <h2>Subscribe once.<br><em>Stay in the loop.</em></h2>
+        <p>When results are added, impossible games disappear and remaining probabilities update on this page and in the calendar feed. Refresh timing is controlled by your calendar app.</p>
+      </div>
+      <div class="subscribe-card">
+        <div class="subscribe-card-head"><span class="ring-icon" aria-hidden="true">&#8635;</span><div><strong>Rangitoto tournament calendar</strong><small>Read-only subscription &bull; automatic feed updates</small></div></div>
+        <div class="subscribe-actions">
+          <a id="appleSubscribe" class="btn btn-navy" href="rangi.ics">Subscribe on iPhone / Apple</a>
+          <button id="copyUrl" type="button" class="btn btn-outline">Copy feed URL</button>
+        </div>
+        <p class="url-preview" id="feedUrl">rangi.ics</p>
+        <details><summary>Google Calendar / Outlook instructions</summary><div class="instructions"><p><strong>Google Calendar:</strong> On a computer, open Calendar &gt; Other calendars &gt; + &gt; From URL. Paste the .ics feed link, then add the calendar.</p><p><strong>Outlook:</strong> Calendar &gt; Add calendar &gt; Subscribe from web. Do not use Import from file, which creates a static copy.</p><p><strong>Colour caveat:</strong> Some apps apply the colour of the subscribed calendar to all events, regardless of per-event colours. Four optional separate colour feeds are also available: <a href="confirmed.ics">dark blue</a>, <a href="green.ics">green</a>, <a href="orange.ics">orange</a>, <a href="red.ics">red</a>.</p></div></details>
+        <p class="micro">Subscription URL becomes public only after this package is deployed on GitHub Pages.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-content"><div><strong>RANGITOTO COLLEGE</strong><span>Trans-Tasman Water Polo 2026</span></div><p>Independent supporter resource. Probabilities are indicative and may change with results. <a href="https://www.rangitoto.school.nz/sport/water-polo/" target="_blank" rel="noopener noreferrer">School water polo page</a> &middot; <a id="officialDraw" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vT6bqU60SIzntG7zuRC7g_xYNil6HIRr90Nxe-GQ5_OJxN0INNKj2ySzBq7fwyUry5EqA_gcdkbji44/pubhtml?gid=418658714&amp;single=true" target="_blank" rel="noopener noreferrer">Official tournament draw</a></p></div>
+  </footer>
+
+  <dialog id="gameDialog" class="game-dialog" aria-labelledby="gameTitle"><div class="dialog-inner"><button type="button" id="closeDialog" class="dialog-close" aria-label="Close details">&times;</button><span id="gameType" class="dialog-type"></span><h3 id="gameTitle"></h3><div id="gameDetails" class="game-details"></div><button type="button" class="btn btn-navy dialog-dismiss" id="dismissDialog">Close details</button></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="site-data.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

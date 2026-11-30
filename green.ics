@@ -1,0 +1,82 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Rangitoto Water Polo 2026 Live Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Rangitoto 2026 - LIKELY
+X-WR-TIMEZONE:Pacific/Auckland
+COLOR:#23855B
+X-APPLE-CALENDAR-COLOR:#23855B
+BEGIN:VEVENT
+UID:2026-rangitoto-allpath-20261207-1015@rangi-waterpolo-2026
+DTSTAMP:20261130T062518Z
+LAST-MODIFIED:20261130T062518Z
+SEQUENCE:2
+DTSTART:20261207T021500Z
+DTEND:20261207T033000Z
+SUMMARY:🟢 RANGI LIKELY 35.2% | Perth 10:15 / NZ 15:15 | G46
+DESCRIPTION:Rangitoto is scheduled in this kickoff with model probability
+  35.22%. Status: conditional.\nPerth: Mon 07 Dec 2026 10:15 AWST.\nNZ: M
+ on 07 Dec 2026 15:15 NZDT.\nPossible games: G46. Venue(s): UWA.\nPer-gam
+ e probabilities: {"46": 35.22}.\nPool-finish probability contributions: 
+ {"1": 0.0\, "2": 0.0\, "3": 0.0\, "4": 35.22\, "5": 0.0}.\nThemed colour
+ s within a single feed depend on client calendar support.\nResults suppl
+ ied by operator\; model estimates based on judgemental ratings. Draw htt
+ ps://docs.google.com/spreadsheets/d/e/2PACX-1vT6bqU60SIzntG7zuRC7g_xYNil
+ 6HIRr90Nxe-GQ5_OJxN0INNKj2ySzBq7fwyUry5EqA_gcdkbji44/pubhtml?gid=4186587
+ 14&single=true
+LOCATION:UWA
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+CATEGORIES:LIKELY,WATERPOLO
+COLOR:#23855B
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-rangitoto-allpath-20261207-1515@rangi-waterpolo-2026
+DTSTAMP:20261130T062518Z
+LAST-MODIFIED:20261130T062518Z
+SEQUENCE:2
+DTSTART:20261207T071500Z
+DTEND:20261207T083000Z
+SUMMARY:🟢 RANGI LIKELY 35.2% | Perth 15:15 / NZ 20:15 | G53\, G54
+DESCRIPTION:Rangitoto is scheduled in this kickoff with model probability
+  35.22%. Status: conditional.\nPerth: Mon 07 Dec 2026 15:15 AWST.\nNZ: M
+ on 07 Dec 2026 20:15 NZDT.\nPossible games: G53\, G54. Venue(s): CCGS / 
+ UWA.\nPer-game probabilities: {"53": 5.59\, "54": 29.63}.\nPool-finish p
+ robability contributions: {"1": 0.0\, "2": 0.0\, "3": 0.0\, "4": 35.22\,
+  "5": 0.0}.\nThemed colours within a single feed depend on client calend
+ ar support.\nResults supplied by operator\; model estimates based on jud
+ gemental ratings. Draw https://docs.google.com/spreadsheets/d/e/2PACX-1v
+ T6bqU60SIzntG7zuRC7g_xYNil6HIRr90Nxe-GQ5_OJxN0INNKj2ySzBq7fwyUry5EqA_gcd
+ kbji44/pubhtml?gid=418658714&single=true
+LOCATION:CCGS or UWA
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+CATEGORIES:LIKELY,WATERPOLO
+COLOR:#23855B
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-rangitoto-allpath-20261208-0900@rangi-waterpolo-2026
+DTSTAMP:20261130T062518Z
+LAST-MODIFIED:20261130T062518Z
+SEQUENCE:2
+DTSTART:20261208T010000Z
+DTEND:20261208T021500Z
+SUMMARY:🟢 RANGI LIKELY 32.0% | Perth 09:00 / NZ 14:00 | G63\, G64
+DESCRIPTION:Rangitoto is scheduled in this kickoff with model probability
+  31.96%. Status: conditional.\nPerth: Tue 08 Dec 2026 09:00 AWST.\nNZ: T
+ ue 08 Dec 2026 14:00 NZDT.\nPossible games: G63\, G64. Venue(s): CCGS / 
+ UWA.\nPer-game probabilities: {"63": 14.16\, "64": 17.8}.\nPool-finish p
+ robability contributions: {"1": 0.96\, "2": 4.76\, "3": 9.4\, "4": 16.84
+ \, "5": 0.0}.\nThemed colours within a single feed depend on client cale
+ ndar support.\nResults supplied by operator\; model estimates based on j
+ udgemental ratings. Draw https://docs.google.com/spreadsheets/d/e/2PACX-
+ 1vT6bqU60SIzntG7zuRC7g_xYNil6HIRr90Nxe-GQ5_OJxN0INNKj2ySzBq7fwyUry5EqA_g
+ cdkbji44/pubhtml?gid=418658714&single=true
+LOCATION:CCGS or UWA
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+CATEGORIES:LIKELY,WATERPOLO
+COLOR:#23855B
+END:VEVENT
+END:VCALENDAR

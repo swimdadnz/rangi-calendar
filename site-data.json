@@ -1,0 +1,478 @@
+{
+  "generated_utc": "2026-11-30T06:25:18+00:00",
+  "reported_results": 0,
+  "simulations": 300000,
+  "pool_position_probabilities": [
+    3.39,
+    15.07,
+    28.01,
+    35.22,
+    18.32
+  ],
+  "events": [
+    {
+      "id": "2026-rangitoto-pool-g8@rangi-waterpolo-2026",
+      "date_perth": "2026-12-05",
+      "time_perth": "11:00",
+      "date_nz": "2026-12-05",
+      "time_nz": "16:00",
+      "title": "vs Kristin School",
+      "stage": "Group A - round robin",
+      "games": [
+        8
+      ],
+      "probability": 100,
+      "category": "confirmed",
+      "venue": "UWA",
+      "confirmed": true,
+      "played": false,
+      "full_title": "🔵 RANGI CONFIRMED 100% | Kristin School | Perth 11:00 / NZ 16:00"
+    },
+    {
+      "id": "2026-rangitoto-pool-g20@rangi-waterpolo-2026",
+      "date_perth": "2026-12-05",
+      "time_perth": "17:00",
+      "date_nz": "2026-12-05",
+      "time_nz": "22:00",
+      "title": "vs Hale School",
+      "stage": "Group A - round robin",
+      "games": [
+        20
+      ],
+      "probability": 100,
+      "category": "confirmed",
+      "venue": "UWA",
+      "confirmed": true,
+      "played": false,
+      "full_title": "🔵 RANGI CONFIRMED 100% | Hale School | Perth 17:00 / NZ 22:00"
+    },
+    {
+      "id": "2026-rangitoto-pool-g29@rangi-waterpolo-2026",
+      "date_perth": "2026-12-06",
+      "time_perth": "12:00",
+      "date_nz": "2026-12-06",
+      "time_nz": "17:00",
+      "title": "vs Aquinas College",
+      "stage": "Group A - round robin",
+      "games": [
+        29
+      ],
+      "probability": 100,
+      "category": "confirmed",
+      "venue": "CCGS",
+      "confirmed": true,
+      "played": false,
+      "full_title": "🔵 RANGI CONFIRMED 100% | Aquinas College | Perth 12:00 / NZ 17:00"
+    },
+    {
+      "id": "2026-rangitoto-pool-g38@rangi-waterpolo-2026",
+      "date_perth": "2026-12-06",
+      "time_perth": "16:00",
+      "date_nz": "2026-12-06",
+      "time_nz": "21:00",
+      "title": "vs Shore School",
+      "stage": "Group A - round robin",
+      "games": [
+        38
+      ],
+      "probability": 100,
+      "category": "confirmed",
+      "venue": "UWA",
+      "confirmed": true,
+      "played": false,
+      "full_title": "🔵 RANGI CONFIRMED 100% | Shore School | Perth 16:00 / NZ 21:00"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261207-0800@rangi-waterpolo-2026",
+      "date_perth": "2026-12-07",
+      "time_perth": "08:00",
+      "date_nz": "2026-12-07",
+      "time_nz": "13:00",
+      "title": "Game 42",
+      "stage": "5th pool",
+      "games": [
+        42
+      ],
+      "probability": 18.32,
+      "category": "possible",
+      "venue": "UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 18.3% | Perth 08:00 / NZ 13:00 | G42"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261207-0900@rangi-waterpolo-2026",
+      "date_perth": "2026-12-07",
+      "time_perth": "09:00",
+      "date_nz": "2026-12-07",
+      "time_nz": "14:00",
+      "title": "Game 44",
+      "stage": "Round of 16 — 2",
+      "games": [
+        44
+      ],
+      "probability": 3.39,
+      "category": "unlikely",
+      "venue": "UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🔴 RANGI UNLIKELY 3.4% | Perth 09:00 / NZ 14:00 | G44"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261207-1015@rangi-waterpolo-2026",
+      "date_perth": "2026-12-07",
+      "time_perth": "10:15",
+      "date_nz": "2026-12-07",
+      "time_nz": "15:15",
+      "title": "Game 46",
+      "stage": "Round of 16 — 4",
+      "games": [
+        46
+      ],
+      "probability": 35.22,
+      "category": "likely",
+      "venue": "UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟢 RANGI LIKELY 35.2% | Perth 10:15 / NZ 15:15 | G46"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261207-1130@rangi-waterpolo-2026",
+      "date_perth": "2026-12-07",
+      "time_perth": "11:30",
+      "date_nz": "2026-12-07",
+      "time_nz": "16:30",
+      "title": "Game 48",
+      "stage": "Round of 16 — 6",
+      "games": [
+        48
+      ],
+      "probability": 15.07,
+      "category": "possible",
+      "venue": "UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 15.1% | Perth 11:30 / NZ 16:30 | G48"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261207-1245@rangi-waterpolo-2026",
+      "date_perth": "2026-12-07",
+      "time_perth": "12:45",
+      "date_nz": "2026-12-07",
+      "time_nz": "17:45",
+      "title": "Game 50",
+      "stage": "Round of 16 — 8",
+      "games": [
+        50
+      ],
+      "probability": 28.01,
+      "category": "possible",
+      "venue": "UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 28.0% | Perth 12:45 / NZ 17:45 | G50"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261207-1400@rangi-waterpolo-2026",
+      "date_perth": "2026-12-07",
+      "time_perth": "14:00",
+      "date_nz": "2026-12-07",
+      "time_nz": "19:00",
+      "title": "Game 51 / Game 52",
+      "stage": "Quarterfinal / classification",
+      "games": [
+        51,
+        52
+      ],
+      "probability": 3.39,
+      "category": "unlikely",
+      "venue": "CCGS or UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🔴 RANGI UNLIKELY 3.4% | Perth 14:00 / NZ 19:00 | G51, G52"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261207-1515@rangi-waterpolo-2026",
+      "date_perth": "2026-12-07",
+      "time_perth": "15:15",
+      "date_nz": "2026-12-07",
+      "time_nz": "20:15",
+      "title": "Game 53 / Game 54",
+      "stage": "Quarterfinal / classification",
+      "games": [
+        53,
+        54
+      ],
+      "probability": 35.22,
+      "category": "likely",
+      "venue": "CCGS or UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟢 RANGI LIKELY 35.2% | Perth 15:15 / NZ 20:15 | G53, G54"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261207-1630@rangi-waterpolo-2026",
+      "date_perth": "2026-12-07",
+      "time_perth": "16:30",
+      "date_nz": "2026-12-07",
+      "time_nz": "21:30",
+      "title": "Game 55 / Game 56",
+      "stage": "Quarterfinal / classification",
+      "games": [
+        55,
+        56
+      ],
+      "probability": 15.07,
+      "category": "possible",
+      "venue": "CCGS or UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 15.1% | Perth 16:30 / NZ 21:30 | G55, G56"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261207-1745@rangi-waterpolo-2026",
+      "date_perth": "2026-12-07",
+      "time_perth": "17:45",
+      "date_nz": "2026-12-07",
+      "time_nz": "22:45",
+      "title": "Game 57 / Game 58",
+      "stage": "Quarterfinal / classification",
+      "games": [
+        57,
+        58
+      ],
+      "probability": 28.01,
+      "category": "possible",
+      "venue": "CCGS or UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 28.0% | Perth 17:45 / NZ 22:45 | G57, G58"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261207-1900@rangi-waterpolo-2026",
+      "date_perth": "2026-12-07",
+      "time_perth": "19:00",
+      "date_nz": "2026-12-08",
+      "time_nz": "00:00",
+      "title": "Game 60",
+      "stage": "5th pool",
+      "games": [
+        60
+      ],
+      "probability": 18.32,
+      "category": "possible",
+      "venue": "UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 18.3% | Perth 19:00 / NZ 00:00 | G60"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261208-0800@rangi-waterpolo-2026",
+      "date_perth": "2026-12-08",
+      "time_perth": "08:00",
+      "date_nz": "2026-12-08",
+      "time_nz": "13:00",
+      "title": "Game 61",
+      "stage": "5th pool",
+      "games": [
+        61
+      ],
+      "probability": 18.32,
+      "category": "possible",
+      "venue": "CCGS",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 18.3% | Perth 08:00 / NZ 13:00 | G61"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261208-0900@rangi-waterpolo-2026",
+      "date_perth": "2026-12-08",
+      "time_perth": "09:00",
+      "date_nz": "2026-12-08",
+      "time_nz": "14:00",
+      "title": "Game 63 / Game 64",
+      "stage": "Semifinal / classification",
+      "games": [
+        63,
+        64
+      ],
+      "probability": 31.96,
+      "category": "likely",
+      "venue": "CCGS or UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟢 RANGI LIKELY 32.0% | Perth 09:00 / NZ 14:00 | G63, G64"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261208-1015@rangi-waterpolo-2026",
+      "date_perth": "2026-12-08",
+      "time_perth": "10:15",
+      "date_nz": "2026-12-08",
+      "time_nz": "15:15",
+      "title": "Game 65 / Game 66",
+      "stage": "Semifinal / classification",
+      "games": [
+        65,
+        66
+      ],
+      "probability": 26.55,
+      "category": "possible",
+      "venue": "CCGS or UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 26.6% | Perth 10:15 / NZ 15:15 | G65, G66"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261208-1130@rangi-waterpolo-2026",
+      "date_perth": "2026-12-08",
+      "time_perth": "11:30",
+      "date_nz": "2026-12-08",
+      "time_nz": "16:30",
+      "title": "Game 67 / Game 68",
+      "stage": "Semifinal / classification",
+      "games": [
+        67,
+        68
+      ],
+      "probability": 16.8,
+      "category": "possible",
+      "venue": "CCGS or UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 16.8% | Perth 11:30 / NZ 16:30 | G67, G68"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261208-1245@rangi-waterpolo-2026",
+      "date_perth": "2026-12-08",
+      "time_perth": "12:45",
+      "date_nz": "2026-12-08",
+      "time_nz": "17:45",
+      "title": "Game 69 / Game 70",
+      "stage": "1–4 SF1 / 5th pool placement",
+      "games": [
+        69,
+        70
+      ],
+      "probability": 9.66,
+      "category": "unlikely",
+      "venue": "CCGS or UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🔴 RANGI UNLIKELY 9.7% | Perth 12:45 / NZ 17:45 | G69, G70"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261208-1400@rangi-waterpolo-2026",
+      "date_perth": "2026-12-08",
+      "time_perth": "14:00",
+      "date_nz": "2026-12-08",
+      "time_nz": "19:00",
+      "title": "Game 71 / Game 72",
+      "stage": "1–4 SF2 / 15th place",
+      "games": [
+        71,
+        72
+      ],
+      "probability": 20.8,
+      "category": "possible",
+      "venue": "CCGS or UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 20.8% | Perth 14:00 / NZ 19:00 | G71, G72"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261208-1515@rangi-waterpolo-2026",
+      "date_perth": "2026-12-08",
+      "time_perth": "15:15",
+      "date_nz": "2026-12-08",
+      "time_nz": "20:15",
+      "title": "Game 73 / Game 74",
+      "stage": "5th pool placement / 13th place",
+      "games": [
+        73,
+        74
+      ],
+      "probability": 26.2,
+      "category": "possible",
+      "venue": "CCGS or UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 26.2% | Perth 15:15 / NZ 20:15 | G73, G74"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261209-0730@rangi-waterpolo-2026",
+      "date_perth": "2026-12-09",
+      "time_perth": "07:30",
+      "date_nz": "2026-12-09",
+      "time_nz": "12:30",
+      "title": "Game 75 / Game 76",
+      "stage": "7th place / 11th place",
+      "games": [
+        75,
+        76
+      ],
+      "probability": 28.29,
+      "category": "possible",
+      "venue": "CCGS or UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 28.3% | Perth 07:30 / NZ 12:30 | G75, G76"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261209-0845@rangi-waterpolo-2026",
+      "date_perth": "2026-12-09",
+      "time_perth": "08:45",
+      "date_nz": "2026-12-09",
+      "time_nz": "13:45",
+      "title": "Game 77 / Game 78",
+      "stage": "5th place / 9th place",
+      "games": [
+        77,
+        78
+      ],
+      "probability": 15.06,
+      "category": "possible",
+      "venue": "CCGS or UWA",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🟠 RANGI POSSIBLE 15.1% | Perth 08:45 / NZ 13:45 | G77, G78"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261209-1000@rangi-waterpolo-2026",
+      "date_perth": "2026-12-09",
+      "time_perth": "10:00",
+      "date_nz": "2026-12-09",
+      "time_nz": "15:00",
+      "title": "Game 79",
+      "stage": "3rd place",
+      "games": [
+        79
+      ],
+      "probability": 5.18,
+      "category": "unlikely",
+      "venue": "CCGS",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🔴 RANGI UNLIKELY 5.2% | Perth 10:00 / NZ 15:00 | G79"
+    },
+    {
+      "id": "2026-rangitoto-allpath-20261209-1115@rangi-waterpolo-2026",
+      "date_perth": "2026-12-09",
+      "time_perth": "11:15",
+      "date_nz": "2026-12-09",
+      "time_nz": "16:15",
+      "title": "Game 80",
+      "stage": "1st place",
+      "games": [
+        80
+      ],
+      "probability": 1.2,
+      "category": "unlikely",
+      "venue": "CCGS",
+      "confirmed": false,
+      "played": false,
+      "full_title": "🔴 RANGI UNLIKELY 1.2% | Perth 11:15 / NZ 16:15 | G80"
+    }
+  ],
+  "source_fixture": "https://docs.google.com/spreadsheets/d/e/2PACX-1vT6bqU60SIzntG7zuRC7g_xYNil6HIRr90Nxe-GQ5_OJxN0INNKj2ySzBq7fwyUry5EqA_gcdkbji44/pubhtml?gid=418658714&single=true",
+  "timezone_note": "NZDT is 5 hours ahead of Perth AWST in December"
+}

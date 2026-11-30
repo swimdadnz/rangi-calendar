@@ -1,0 +1,81 @@
+game,perth_date,perth_time_awst,stage,light_caps,dark_caps,pool
+1,2026-12-05,08:00,Group B,Newington College,Westlake Boys High School,CCGS
+2,2026-12-05,08:00,Group D,Sacred Heart College,Scotch College,UWA
+3,2026-12-05,09:00,Group A,Shore School,Aquinas College,CCGS
+4,2026-12-05,09:00,Group C,Wesley College,King's College,UWA
+5,2026-12-05,10:00,Group B,Christ Church Grammar School,Knox Grammar School,CCGS
+6,2026-12-05,10:00,Group D,Christchurch Boys' High School,Trinity Grammar School,UWA
+7,2026-12-05,11:00,Group C,The Scots College,Tauranga Boys' College,CCGS
+8,2026-12-05,11:00,Group A,Kristin School,Rangitoto College,UWA
+9,2026-12-05,12:00,Group B,Newington College,Rosmini College,CCGS
+10,2026-12-05,12:00,Group D,St Joseph's College,Sacred Heart College,UWA
+11,2026-12-05,13:00,Group C,Melbourne High School,Wesley College,CCGS
+12,2026-12-05,13:00,Group A,Hale School,Shore School,UWA
+13,2026-12-05,14:00,Group B,Christ Church Grammar School,Westlake Boys High School,CCGS
+14,2026-12-05,14:00,Group D,Scotch College,Christchurch Boys' High School,UWA
+15,2026-12-05,15:00,Group C,King's College,The Scots College,CCGS
+16,2026-12-05,15:00,Group A,Aquinas College,Kristin School,UWA
+17,2026-12-05,16:00,Group B,Knox Grammar School,Rosmini College,CCGS
+18,2026-12-05,16:00,Group D,Trinity Grammar School,St Joseph's College,UWA
+19,2026-12-05,17:00,Group C,Tauranga Boys' College,Melbourne High School,CCGS
+20,2026-12-05,17:00,Group A,Rangitoto College,Hale School,UWA
+21,2026-12-06,08:00,Group D,St Joseph's College,Christchurch Boys' High School,CCGS
+22,2026-12-06,08:00,Group A,Aquinas College,Hale School,UWA
+23,2026-12-06,09:00,Group B,Rosmini College,Westlake Boys High School,CCGS
+24,2026-12-06,09:00,Group C,King's College,Melbourne High School,UWA
+25,2026-12-06,10:00,Group D,Trinity Grammar School,Scotch College,CCGS
+26,2026-12-06,10:00,Group A,Kristin School,Shore School,UWA
+27,2026-12-06,11:00,Group B,Christ Church Grammar School,Newington College,CCGS
+28,2026-12-06,11:00,Group C,The Scots College,Wesley College,UWA
+29,2026-12-06,12:00,Group A,Rangitoto College,Aquinas College,CCGS
+30,2026-12-06,12:00,Group D,Christchurch Boys' High School,Sacred Heart College,UWA
+31,2026-12-06,13:00,Group B,Westlake Boys High School,Knox Grammar School,CCGS
+32,2026-12-06,13:00,Group C,Tauranga Boys' College,King's College,UWA
+33,2026-12-06,14:00,Group A,Hale School,Kristin School,CCGS
+34,2026-12-06,14:00,Group D,Scotch College,St Joseph's College,UWA
+35,2026-12-06,15:00,Group B,Christ Church Grammar School,Rosmini College,CCGS
+36,2026-12-06,15:00,Group C,Melbourne High School,The Scots College,UWA
+37,2026-12-06,16:00,Group D,Sacred Heart College,Trinity Grammar School,CCGS
+38,2026-12-06,16:00,Group A,Shore School,Rangitoto College,UWA
+39,2026-12-06,17:00,Group B,Knox Grammar School,Newington College,CCGS
+40,2026-12-06,17:00,Group C,Wesley College,Tauranga Boys' College,UWA
+41,2026-12-07,08:00,5th pool,5B,5C,CCGS
+42,2026-12-07,08:00,5th pool,5A,5D,UWA
+43,2026-12-07,09:00,Round of 16 — 1,2B,3D,CCGS
+44,2026-12-07,09:00,Round of 16 — 2,1A,4C,UWA
+45,2026-12-07,10:15,Round of 16 — 3,2C,3B,CCGS
+46,2026-12-07,10:15,Round of 16 — 4,1D,4A,UWA
+47,2026-12-07,11:30,Round of 16 — 5,1B,4D,CCGS
+48,2026-12-07,11:30,Round of 16 — 6,2A,3C,UWA
+49,2026-12-07,12:45,Round of 16 — 7,1C,4B,CCGS
+50,2026-12-07,12:45,Round of 16 — 8,2D,3A,UWA
+51,2026-12-07,14:00,QF1 (1–8),Winner R16-1,Winner R16-2,CCGS
+52,2026-12-07,14:00,QF1 (9–16),Loser R16-1,Loser R16-2,UWA
+53,2026-12-07,15:15,QF2 (1–8),Winner R16-3,Winner R16-4,CCGS
+54,2026-12-07,15:15,QF2 (9–16),Loser R16-3,Loser R16-4,UWA
+55,2026-12-07,16:30,QF3 (1–8),Winner R16-5,Winner R16-6,CCGS
+56,2026-12-07,16:30,QF3 (9–16),Loser R16-5,Loser R16-6,UWA
+57,2026-12-07,17:45,QF4 (1–8),Winner R16-7,Winner R16-8,CCGS
+58,2026-12-07,17:45,QF4 (9–16),Loser R16-7,Loser R16-8,UWA
+59,2026-12-07,19:00,5th pool,5B,5D,CCGS
+60,2026-12-07,19:00,5th pool,5A,5C,UWA
+61,2026-12-08,08:00,5th pool,5A,5B,CCGS
+62,2026-12-08,08:00,5th pool,5C,5D,UWA
+63,2026-12-08,09:00,13–16 SF2,Loser 9–16 QF3,Loser 9–16 QF4,CCGS
+64,2026-12-08,09:00,13–16 SF1,Loser 9–16 QF1,Loser 9–16 QF2,UWA
+65,2026-12-08,10:15,9–12 SF2,Winner 9–16 QF3,Winner 9–16 QF4,CCGS
+66,2026-12-08,10:15,9–12 SF1,Winner 9–16 QF1,Winner 9–16 QF2,UWA
+67,2026-12-08,11:30,5–8 SF2,Loser QF3,Loser QF4,CCGS
+68,2026-12-08,11:30,5–8 SF1,Loser QF1,Loser QF2,UWA
+69,2026-12-08,12:45,1–4 SF1,Winner QF1,Winner QF2,CCGS
+70,2026-12-08,12:45,5th pool placement,3rd 5th pool,4th 5th pool,UWA
+71,2026-12-08,14:00,1–4 SF2,Winner QF3,Winner QF4,CCGS
+72,2026-12-08,14:00,15th place,Loser 13–16 SF1,Loser 13–16 SF2,UWA
+73,2026-12-08,15:15,5th pool placement,1st 5th pool,2nd 5th pool,CCGS
+74,2026-12-08,15:15,13th place,Winner 13–16 SF1,Winner 13–16 SF2,UWA
+75,2026-12-09,07:30,7th place,Loser 5–8 SF1,Loser 5–8 SF2,CCGS
+76,2026-12-09,07:30,11th place,Loser 9–12 SF1,Loser 9–12 SF2,UWA
+77,2026-12-09,08:45,5th place,Winner 5–8 SF1,Winner 5–8 SF2,CCGS
+78,2026-12-09,08:45,9th place,Winner 9–12 SF1,Winner 9–12 SF2,UWA
+79,2026-12-09,10:00,3rd place,Loser Semifinal 1,Loser Semifinal 2,CCGS
+80,2026-12-09,11:15,1st place,Winner Semifinal 1,Winner Semifinal 2,CCGS
