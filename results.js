@@ -12,6 +12,14 @@
   const panelCalendar = document.getElementById('panelCalendar');
   const panelResults = document.getElementById('panelResults');
   const DRAFT_KEY = 'rangi-waterpolo-results-draft-v1';
+  const RESET_KEY = 'rangi-waterpolo-reset-pending-v1';
+  const BLANK_CSV = 'game,light_score,dark_score,light_team,dark_team\r\n';
+  let pendingReset = null;
+  try {
+    const savedReset = JSON.parse(localStorage.getItem(RESET_KEY) || 'null');
+    if (savedReset && savedReset.originVersion && savedReset.requestedAt) pendingReset=savedReset;
+  } catch (_) { /* Storage may not be available */ }
+
   const published = new Map();
   const edits = {};
   // Approvals are deliberately session-only. Each new correction must be reviewed.
@@ -55,7 +63,17 @@
   function emptyRecord(){ return {light_score:'',dark_score:'',light_team:'',dark_team:''}; }
   function sameRecord(a,b) {return ['light_score','dark_score','light_team','dark_team'].every(x=>a[x]===b[x]);}
   function sameGameRecord(game,a,b) {return game<=40 ? a.light_score===b.light_score && a.dark_score===b.dark_score : sameRecord(a,b);}
-  function current(game) {return edits[game] || published.get(game) || emptyRecord();}
+  // A full reset is a deliberate phone-side preview until the empty CSV is
+  // committed to GitHub and deployed. Do not show old published scores as local.
+  function current(game) {return pendingReset ? emptyRecord() : edits[game] || published.get(game) || emptyRecord();}
+  function clearedScore(r) {return r.light_score==='' && r.dark_score==='';}
+  function validCorrection(r){return complete(r) || clearedScore(r);}
+  function saveReset(){
+    try {
+      if(pendingReset)localStorage.setItem(RESET_KEY,JSON.stringify(pendingReset));
+      else localStorage.removeItem(RESET_KEY);
+    }catch (_) {}
+  }
   function validScore(v){return /^(0|[1-9][0-9]?)$/.test(v);}
   function complete(r){return validScore(r.light_score) && validScore(r.dark_score);}
   function isDraft(game){return Object.prototype.hasOwnProperty.call(edits,game);}
@@ -76,6 +94,7 @@
       sameGameRecord(game,approved.online,published.get(game));
   }
   function editGame(game,field,value){
+    if (pendingReset) return; // editing resumes after reset is confirmed or cancelled
     const rec={...current(game),[field]:String(value).trim()};
     approvals.delete(game);
     if (sameGameRecord(game,rec,published.get(game) || emptyRecord())) delete edits[game];
@@ -162,10 +181,11 @@
   }
   let resolved=resolveAll();
   function getFixtureStatus(game){
+    if(pendingReset)return ['reset','Blank on this phone - online reset pending'];
     const rec=current(game);
     if(isCorrection(game)) return approvedCorrection(game)
-      ? ['reviewed','Correction approved for export']
-      : ['conflict','Published score differs - review'];
+      ? ['reviewed',clearedScore(rec)?'Removal approved for export':'Correction approved for export']
+      : ['conflict',clearedScore(rec)?'Remove published score - review':'Published score differs - review'];
     if(isDraft(game)) return complete(rec)
       ? ['draft',onlineChecked?'Awaiting publication':'Local draft - not yet online']
       : ['draft','Incomplete local draft'];
@@ -173,6 +193,7 @@
     return ['missing','Awaiting result'];
   }
   function describeScore(rec,game){
+    if(clearedScore(rec))return 'BLANK (remove result)';
     const score=rec.light_score+' - '+rec.dark_score;
     if(game<=40)return score+' (light - dark)';
     return score+' ('+(rec.light_team||'light team unknown')+' / '+(rec.dark_team||'dark team unknown')+')';
@@ -192,7 +213,7 @@
     const actions=node('div','reconcile-actions');
     const useOnline=node('button','reconcile-use','Use online score');
     useOnline.type='button';useOnline.dataset.resolve='online';useOnline.dataset.game=String(game);
-    const keepLocal=node('button','reconcile-keep','Keep my correction');
+    const keepLocal=node('button','reconcile-keep',clearedScore(local)?'Approve removal':'Keep my correction');
     keepLocal.type='button';keepLocal.dataset.resolve='local';keepLocal.dataset.game=String(game);
     actions.append(useOnline,keepLocal);el.append(actions);
   }
@@ -201,15 +222,17 @@
     const draft=Object.keys(edits).length;
     const conflict=fixtures.filter(f=>isCorrection(f.game)&&!approvedCorrection(f.game)).length;
     const pending=fixtures.filter(f=>isDraft(f.game)&&!hasPublishedScore(f.game)).length;
-    const confirmed=fixtures.filter(f=>complete(published.get(f.game)||emptyRecord())&&!isDraft(f.game)).length;
+    const confirmed=pendingReset?0:fixtures.filter(f=>complete(published.get(f.game)||emptyRecord())&&!isDraft(f.game)).length;
     const box=document.getElementById('resultsSummary');
     box.replaceChildren();
     const fragments=[['Results shown',recorded+' / 80'],['Confirmed online',String(confirmed)],['Local changes',String(draft)],['Needs review',String(conflict)]];
     for(const [name,val] of fragments){const el=node('div','result-count');el.append(node('strong','',val),node('span','',name));box.append(el);}
-    if(staleDraft&&draft) {box.append(node('p','draft-warning','This phone has local edits from an earlier publication. Select Check & sync online scores before exporting.'));}
+    if(pendingReset){box.append(node('p','reset-pending-warning','ALL-SCORES RESET PENDING: This phone shows blanks, but the public calendar may still have old scores. Commit the downloaded blank results.csv to GitHub, wait for Actions deployment, then tap Check & sync online scores.'));}
+    if(staleDraft&&draft&&!pendingReset) {box.append(node('p','draft-warning','This phone has local edits from an earlier publication. Select Check & sync online scores before exporting.'));}
     if(onlineChecked&&pending){box.append(node('p','pending-note',pending+' local game(s) are not yet confirmed online. The public calendar does not reflect these scores. If you just committed to GitHub, allow deployment to finish and check again.'));}
     if(conflict) {box.append(node('p','conflict-note',conflict+' score conflict(s) need a choice before export. To review them quickly, choose Needs review in the filter.'));}
-    document.getElementById('discardDraft').disabled=draft===0;
+    document.getElementById('discardDraft').disabled=draft===0 || !!pendingReset;
+    document.getElementById('cancelReset').hidden=!pendingReset;
     for(const el of list.querySelectorAll('.fixture-card')){
       const game=Number(el.dataset.game),state=getFixtureStatus(game);
       el.classList.toggle('has-draft',isDraft(game));
@@ -223,7 +246,7 @@
     const label=node('label','score-label',side+' score');
     const inp=node('input','score-input');
     inp.type='number';inp.min='0';inp.max='99';inp.step='1';inp.inputMode='numeric';inp.pattern='[0-9]*';
-    inp.placeholder='-';inp.dataset.game=String(game);inp.dataset.field=field;inp.value=value;
+    inp.placeholder='-';inp.dataset.game=String(game);inp.dataset.field=field;inp.value=value;inp.disabled=!!pendingReset;
     inp.setAttribute('aria-label','Game '+game+' '+side+' cap final score');
     label.append(inp);box.append(label);return box;
   }
@@ -242,7 +265,7 @@
       select.setAttribute('aria-label','Game '+f.game+' '+side+' cap school');
       const empty=node('option','','Select actual school');empty.value='';select.append(empty);
       for(const team of teams){const opt=node('option','',team);opt.value=team;select.append(opt);}
-      select.value=rec[field]||'';
+      select.value=rec[field]||'';select.disabled=!!pendingReset;
       box.append(select);
     }
     box.append(scoreInput(f.game,left?'light_score':'dark_score',left?rec.light_score:rec.dark_score,side));
@@ -260,6 +283,11 @@
     const foot=node('div','fixture-foot');const state=getFixtureStatus(f.game);
     foot.append(node('span','fixture-status '+state[0],state[1]));
     if(f.game>40)foot.append(node('span','fixture-foot-hint','Confirm both schools for playoff results'));
+    if (!pendingReset && (rec.light_score!==''||rec.dark_score!=='')){
+      const clear=node('button','fixture-clear-score','Clear this game score');
+      clear.type='button';clear.dataset.clearGame=String(f.game);
+      foot.append(clear);
+    }
     el.append(foot,node('div','fixture-reconcile'));
     return el;
   }
@@ -313,6 +341,19 @@
     }
   }
   list.addEventListener('click',function(ev){
+    const clearButton=ev.target.closest('button[data-clear-game]');
+    if(clearButton){
+      if(pendingReset)return;
+      const game=Number(clearButton.dataset.clearGame);
+      if(hasPublishedScore(game) && !window.confirm('Clear the published score for Game '+game+' on this phone? You must then approve the removal and commit a new results.csv for it to disappear online.'))return;
+      if(!hasPublishedScore(game) && !window.confirm('Clear the local score for Game '+game+'?'))return;
+      approvals.delete(game);
+      if(hasPublishedScore(game)) edits[game]=emptyRecord();
+      else delete edits[game];
+      saveDrafts();renderList();
+      feedback(hasPublishedScore(game)?'Game '+game+' marked for removal. Review and tap Approve removal, then download and commit results.csv.':'Local score cleared for Game '+game+'.');
+      return;
+    }
     const button=ev.target.closest('button[data-resolve]');
     if(!button)return;
     const game=Number(button.dataset.game);
@@ -322,11 +363,14 @@
       delete edits[game];approvals.delete(game);saveDrafts();renderList();
       feedback('Game '+game+' now matches the published score. You can still edit it later.');
     }else{
-      if(!complete(edits[game])){feedback('Complete both scores for Game '+game+' before approving a correction.',true);return;}
-      if(!window.confirm('Approve replacing the online score for Game '+game+' with the score on this phone in the next CSV export? This will change the public result only AFTER you commit to GitHub and deployment succeeds.'))return;
+      if(!validCorrection(edits[game])){feedback('Enter both scores, or clear BOTH scores to remove Game '+game+'.',true);return;}
+      const removing=clearedScore(edits[game]);
+      if(!window.confirm(removing
+        ? 'Approve REMOVING the published score for Game '+game+'? Its row will be omitted from the next CSV. The public calendar changes only AFTER you commit to GitHub and deployment succeeds.'
+        : 'Approve replacing the online score for Game '+game+' with the score on this phone in the next CSV export? The public calendar changes only AFTER you commit to GitHub and deployment succeeds.'))return;
       approvals.set(game,{local:{...edits[game]},online:{...published.get(game)}});
       if(filter==='review')renderList();else updateSummary();
-      feedback('Game '+game+' correction approved for export. You may still edit the score, but that will require fresh approval.');
+      feedback('Game '+game+' '+(clearedScore(edits[game])?'removal':'correction')+' approved for export. Any further edit requires fresh approval.');
     }
   });
   list.addEventListener('input',function(ev){
@@ -350,13 +394,16 @@
   window.addEventListener('rangi:timezone-change',ev=>{zone=ev.detail.zone;renderList();});
   function csvField(v){const s=String(v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
   function produceCSV(){
+    if(pendingReset)throw new Error('A full reset is pending. Commit the blank results.csv or cancel the pending reset before exporting new scores.');
     const needsReview=fixtures.filter(f=>isCorrection(f.game)&&!approvedCorrection(f.game)).map(f=>'G'+f.game);
     if(needsReview.length)throw new Error('Export paused: '+needsReview.join(', ')+' have different online and local scores. Use "Needs review" to choose the published score or explicitly approve your correction.');
     resolved=resolveAll();
-    const rows=[['game','light_score','dark_score','light_team','dark_team']];
+    const rows=[BLANK_CSV.trim().split(',')];
     const errors=[];
     for(const f of fixtures){
       const rec=current(f.game),hasAny=rec.light_score!==''||rec.dark_score!=='';
+      // The CSV is an authoritative snapshot, not a patch: omitted rows DELETE
+      // old results. An approved two-blank correction must therefore be omitted.
       if(!hasAny)continue;
       if(!complete(rec)){errors.push('Game '+f.game+': enter both scores as whole numbers between 0 and 99.');continue;}
       const match=resolved.slots[f.game];
@@ -423,10 +470,18 @@
       published.clear();
       for(const [g,r] of newest)published.set(g,r);
       onlineVersion=latest.generated_utc;
-      for(const [id,record] of Object.entries(edits)){
-        const g=Number(id),online=published.get(g)||emptyRecord();
-        if(sameGameRecord(g,record,online)){delete edits[g];approvals.delete(g);}
-        else if(!approvedCorrection(g)){approvals.delete(g);}
+      const resetCompleted=!!pendingReset && newest.size===0;
+      if(resetCompleted){
+        pendingReset=null;saveReset();
+        for(const id of Object.keys(edits))delete edits[id];
+        approvals.clear();
+      }
+      if(!pendingReset){
+        for(const [id,record] of Object.entries(edits)){
+          const g=Number(id),online=published.get(g)||emptyRecord();
+          if(sameGameRecord(g,record,online)){delete edits[g];approvals.delete(g);}
+          else if(!approvedCorrection(g)){approvals.delete(g);}
+        }
       }
       onlineChecked=true;staleDraft=false;saveDrafts();renderList();
       // Refresh the wall calendar in this open browser tab from the same
@@ -436,7 +491,9 @@
       const pending=fixtures.filter(f=>isDraft(f.game)&&!hasPublishedScore(f.game)).length;
       const conflicts=fixtures.filter(f=>isCorrection(f.game)&&!approvedCorrection(f.game)).length;
       const parts=[confirmed+' confirmed online',pending+' local awaiting publication',conflicts+' needing review'];
-      const message='Online check complete: '+parts.join('; ')+'. Published calendar updated '+onlineVersion+'.';
+      const message=pendingReset
+        ? 'Full reset is NOT YET online: the deployed calendar still contains '+newest.size+' scores. Your phone displays blanks pending upload/deployment. Commit the downloaded blank CSV to GitHub, wait for Actions, then check again.'
+        : (resetCompleted?'Full reset CONFIRMED ONLINE: all published scores are blank. ':'Online check complete: ')+parts.join('; ')+'. Published calendar updated '+onlineVersion+'.';
       showOnlineStatus(message,false);
       return {confirmed,pending,conflicts};
     }catch(err){
@@ -453,26 +510,64 @@
     }catch(err){feedback('Online check failed: '+err.message,true);}
   });
   async function verifiedCSV(){
+    if(pendingReset)throw new Error('A full reset is pending. Commit blank results.csv to GitHub or cancel the pending reset first.');
     // Check immediately before every export. Never use a potentially stale
     // bundled site-data.js snapshot to decide which online scores to overwrite.
     await checkOnlineScores();
     return produceCSV();
   }
+  function downloadCSV(csv){
+    const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob),link=node('a');
+    link.href=url;link.download='results.csv';document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  async function copyCSV(csv){
+    try{await navigator.clipboard.writeText(csv);}
+    catch(_){
+      const temp=node('textarea');temp.value=csv;document.body.append(temp);temp.select();
+      if(!document.execCommand('copy'))throw new Error('Clipboard unavailable. Please download results.csv instead.');temp.remove();
+    }
+  }
+  async function resetAll(mode){
+    await checkOnlineScores(); // fail closed if latest public state is unavailable
+    const publicCount=published.size,localCount=Object.keys(edits).length;
+    const warning='RESET ALL RESULTS: this will prepare a header-only results.csv that deletes ALL '+publicCount+' currently published scores when you replace the file in GitHub. '+localCount+' local change(s) on this device will also be discarded. The public calendar will NOT reset until the GitHub commit is deployed. Continue?';
+    if(!window.confirm(warning))return;
+    if(!window.confirm('Final confirmation: RESET ALL TO BLANK? This is intended for test clean-up and deliberate corrections, not normal score entry.'))return;
+    if(mode==='copy')await copyCSV(BLANK_CSV);
+    else downloadCSV(BLANK_CSV);
+    // Keep a local reset marker so old published scores do not pop back up
+    // while GitHub Actions and subscribing calendars are catching up.
+    pendingReset={originVersion:onlineVersion,requestedAt:new Date().toISOString()};
+    saveReset();for(const id of Object.keys(edits))delete edits[id];approvals.clear();
+    saveDrafts();renderList();
+    const action=mode==='copy'?'Copied the blank CSV. Replace all contents of results.csv in GitHub.':'Downloaded a BLANK results.csv. Replace the existing file in GitHub (or paste from the reset copy button).';
+    feedback(action+' Once GitHub Actions finishes, tap Check & sync online scores. If you change your mind, use Cancel pending reset on this phone.');
+  }
+  document.getElementById('resetAllResults').addEventListener('click',async function(){
+    try{await resetAll('download');}catch(err){feedback('Reset could not be prepared: '+err.message,true);}
+  });
+  document.getElementById('copyBlankResults').addEventListener('click',async function(){
+    try{await resetAll('copy');}catch(err){feedback('Reset could not be prepared: '+err.message,true);}
+  });
+  document.getElementById('cancelReset').addEventListener('click',function(){
+    if(!pendingReset)return;
+    if(!window.confirm('Cancel the pending reset on THIS PHONE? This cannot undo a blank CSV already committed to GitHub. The latest published scores will be shown again.'))return;
+    pendingReset=null;saveReset();renderList();
+    feedback('Local reset preview cancelled. This does not change GitHub; sync again to see the latest published scores.');
+  });
   document.getElementById('downloadResults').addEventListener('click',async function(){
     try{
       const {csv,count}=await verifiedCSV();
-      const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'});
-      const url=URL.createObjectURL(blob),link=node('a');
-      link.href=url;link.download='results.csv';document.body.append(link);link.click();link.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),30000);
+      downloadCSV(csv);
       feedback('Downloaded results.csv containing '+count+' cumulative results verified against the current deployed calendar. Commit to GitHub to publish; then Check & sync again after Actions completes.');
     }catch(e){feedback('Download stopped: '+e.message,true);}
   });
   document.getElementById('copyResults').addEventListener('click',async function(){
     try{
       const {csv,count}=await verifiedCSV();
-      try{await navigator.clipboard.writeText(csv);}
-      catch(_){const temp=node('textarea');temp.value=csv;document.body.append(temp);temp.select();if(!document.execCommand('copy'))throw new Error('Clipboard unavailable. Please use Download results.csv instead.');temp.remove();}
+      await copyCSV(csv);
       feedback('Copied '+count+' cumulative results. Replace the full contents of results.csv in GitHub, then commit.');
     }catch(e){feedback('Copy stopped: '+e.message,true);}
   });
@@ -508,4 +603,7 @@
   });
   renderList();
   showPanel(location.hash==='#results'?'results':'calendar',false);
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    checkOnlineScores().catch(() => { /* No connection: retain local entries and visible warning. */ });
+  }
 })();

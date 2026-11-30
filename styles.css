@@ -186,3 +186,24 @@
   .results-online-sync,.reconcile-help,.reconcile-compare { font-size:16px; }
   .result-count span { font-size:15px; }
 }
+
+/* Controlled score removal and full-results reset; legible touch targets. */
+.reset-tools {margin:0 0 23px;border:1px solid #a8b9ca;background:#f4f7fa;border-radius:6px;padding:14px 18px;color:#233f59;}
+.reset-tools > summary {cursor:pointer;font-weight:800;font-size:17px;line-height:1.5;padding:5px 0;}
+.reset-tools p {font-size:16px;line-height:1.6;margin:12px 0;}
+.reset-tools code {overflow-wrap:anywhere;}
+.reset-actions {display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;}
+.reset-actions .btn {font-size:16px;min-height:48px;flex:1 1 230px;white-space:normal;}
+.reset-actions .btn-reset {border:2px solid #a12d46;color:#872840;}
+.reset-actions .btn-reset:hover {background:#fff0f3;}
+.reset-caveat {border-left:3px solid #ad6f36;padding-left:12px;}
+.reset-pending-warning {font-size:16px;line-height:1.55;padding:13px 15px;background:#fff5df;border:1px solid #dca64c;color:#664115;border-radius:4px;}
+.fixture-status.reset {color:#9b6318;}
+.fixture-clear-score {background:none;border:1px solid #8398a9;border-radius:4px;padding:9px 13px;min-height:44px;color:#6b3947;font-size:15px;font-weight:700;cursor:pointer;}
+.fixture-clear-score:hover {background:#fff1f4;}
+@media(max-width:560px) {
+  .reset-tools {padding:14px;}
+  .reset-tools > summary {font-size:17px;}
+  .reset-actions .btn {flex-basis:100%;}
+  .fixture-clear-score {min-height:48px;font-size:16px;}
+}

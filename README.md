@@ -7,18 +7,21 @@ The site displays a two-week **wall calendar** (or full December), four colour c
 
 ## Update an already-live GitHub Pages repository (updates-only patch)
 
-If you have an existing live version, download and extract the **updates-only** ZIP. It contains only:
+If you already have the previous **Fixtures & Results / reconciled scores** update installed, this **reset-fix updates-only** ZIP contains five changed files:
 
-- `index.html`, `styles.css`, `app.js`, `results.js` (the complete Results tab, online score reconciliation, editable confirmed scores, deliberate correction approval, Perth-default timezone and larger mobile text),
-- `update_feed.py` (generated data includes the 80 cap allocations and published results),
-- `.github/workflows/update-calendar.yml` (watches `results.js` for future deployments), and
-- `README.md` (this guide).
+- `index.html`: a new *Testing or mistake? Clear results / reset everything* section and updated instructions;
+- `results.js`: safe individual-score removal, whole-tournament reset, confirmation/reconciliation, and prevention of stale cached scores reappearing;
+- `styles.css`: readable, touch-friendly reset controls;
+- `update_feed.py`: treats header-only CSV and individually blanked rows as intentional deletions;
+- `README.md`: this updated guide.
+
+All previously released features remain in place, including the 80 fixtures, score entry, two timezones, calendar subscription, 30%/10% colour bands and 15px+ phone text. There is no need to replace `app.js` or the GitHub workflow in an installation that already includes the previous update.
 
 **Upload these files over the corresponding paths at your existing repository root**, retaining the `.github/workflows` directory. This is an update, **not a replacement repository**. The patch deliberately does **not** include `results.csv`, `official_ranks.csv`, `fixtures.csv`, or existing generated `.ics`/JSON files, so it will not reset scores or official pool ranks already in GitHub. Updating `index.html` or `update_feed.py` triggers the existing GitHub Actions deployment and regenerates the calendar and `site-data.js` using *your* repository's current `results.csv`.
 
 On a phone the visible text is **at least 15 CSS pixels** (approximately 11.25 points) in the main calendar and Results tab. Inputs and buttons are larger, and narrow screens present each calendar day in a full-width card. Desktop retains the seven-column wall calendar.
 
-If the Results tab briefly reports that fixture data is unavailable after committing, check **Actions** and wait for the updated Pages deployment: the old `site-data.js` does not have the full fixture list, and the first new deployment regenerates it automatically.
+If the Results tab appears stale after committing, first check **Actions** and wait for the Pages deployment to finish, then tap **Check & sync online scores**. A cache-bypassing online check now also runs when the webpage loads.
 
 ## 1. Publish to GitHub Pages (one-time setup)
 
@@ -82,7 +85,7 @@ Scores are automatically stored **as local drafts on that device**. This is a st
 
 ## 4. Recalculate when you have results
 
-`results.csv` contains the cumulative results. **Keep every previously entered match**, and only add or edit new ones. The CSV header is:
+`results.csv` is the complete authoritative snapshot. **Keep every previously entered match unless you intentionally want to delete it**. An omitted row deletes the old published score; a header-only CSV resets all results. The CSV header is:
 
 ```csv
 game,light_score,dark_score,light_team,dark_team
@@ -161,3 +164,19 @@ python update_feed.py --runs 300000
 ```
 
 This updates *data files only*. It does not replace the designed HTML or stylesheet.
+
+
+## Resetting scores after testing or correcting mistakes (December update)
+
+The `results.csv` file in the repository is the **complete, authoritative snapshot**, not an incremental upload. Results omitted from it must disappear from the model and calendar when the action is redeployed.
+
+- **Remove one published game:** in **Fixtures & results**, tap **Clear this game score**. For a score already online, tap **Approve removal** in the conflict review, then **Download results.csv** and commit. The deleted game is absent; all other scores remain. Entering two blank score fields is also treated as a removal after deliberate approval, but the dedicated Clear action is safer.
+- **Remove all test scores:** expand **Testing or mistake? Clear results / reset everything** and tap **Reset all — download blank results.csv** (or copy blank CSV). Confirm twice. It exports just the valid header `game,light_score,dark_score,light_team,dark_team`. Replace the *whole* root-level `results.csv` in GitHub and commit. The public calendar does not change until GitHub Actions redeploys.
+- **Check it worked:** tap **Check & sync online scores** after Actions completes. The device automatically clears its pending reset and old draft entries when the deployed `site-data.json` contains zero scores. The wall calendar uses the latest fetched deployed data rather than an older cached data script.
+- **If you changed your mind:** tap **Cancel pending reset on this phone**. This only cancels your phone's reset preview; it cannot undo any GitHub commit.
+- **If you entered trial official pool rankings**, also clear the separate `official_ranks.csv` file. Otherwise the probability model may remain conditioned on those rankings despite blank match scores.
+- **Other users' drafts** are stored separately on their devices. A global reset does not remotely erase their private browser storage; ask them to discard old test drafts after the reset, to prevent them re-submitting trial scores.
+
+**Mobile GitHub alternative:** If replacing a downloaded CSV file proves difficult, use **Copy blank CSV for GitHub**, open `results.csv` in GitHub, tap Edit, replace the file contents with the copied header, then commit. A zero-byte file also currently clears the model, but the header-only file is recommended because it validates the expected schema and keeps future editing predictable.
+
+**Safeguard:** The reset buttons do not access or write to your GitHub account. They prepare data to commit; GitHub repository access and permissions still determine who can publish it. When a score is removed, subscriptions may take time to refresh at the recipient's calendar provider.

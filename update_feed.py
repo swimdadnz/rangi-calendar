@@ -26,13 +26,24 @@ BANDS={'CONFIRMED':('\U0001f535','#123A70','#123A70'),'LIKELY':('\U0001f7e2','#2
 def load_results(file):
     out={}
     with open(file,newline='',encoding='utf-8-sig') as f:
-        for line,row in enumerate(csv.DictReader(f),2):
-            if not row or not any((x or '').strip() for x in row.values()):continue
+        reader=csv.DictReader(f)
+        if reader.fieldnames is not None:
+            required={'game','light_score','dark_score'}
+            if not required.issubset(set(reader.fieldnames)):
+                raise ValueError('Results CSV must have game,light_score,dark_score columns. To reset ALL results, use a header-only CSV.')
+        # Empty file and header-only file are authoritative empty snapshots;
+        # there is no merge with previous runs. Prefer header-only for safety.
+        for line,row in enumerate(reader,2):
+            if not row or not any(str(x or '').strip() for x in row.values()):continue
             try:
-                game=int(row['game']);ls=int(row['light_score']);ds=int(row['dark_score'])
-                assert 1<=game<=80 and ls>=0 and ds>=0
-                assert game not in out
-            except (ValueError,TypeError,AssertionError) as e:raise ValueError(f'Results CSV line {line}: invalid game or scores/duplicate') from e
+                game=int(row['game']);assert 1<=game<=80 and game not in out
+                a=str(row['light_score'] or '').strip();b=str(row['dark_score'] or '').strip()
+                # An individually blanked game is omitted, deleting its old
+                # published score. A half-filled score is still an error.
+                if a=='' and b=='': continue
+                if a=='' or b=='': raise ValueError('Both scores required, or leave both blank to delete the game')
+                ls=int(a);ds=int(b);assert ls>=0 and ds>=0
+            except (ValueError,TypeError,AssertionError) as e:raise ValueError(f'Results CSV line {line}: invalid game or scores/duplicate: {e}') from e
             row={k:(v or '').strip() for k,v in row.items()}
             left=row.get('light_team','');right=row.get('dark_team','')
             if left and left not in IDX:raise ValueError(f'Line {line}: unknown left team: {left}')
