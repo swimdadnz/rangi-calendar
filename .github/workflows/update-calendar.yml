@@ -9,6 +9,7 @@ on:
       - 'index.html'
       - 'styles.css'
       - 'app.js'
+      - 'results.js'
       - 'site-data.js'
       - 'fixtures.csv'
       - 'fixture_and_ratings.py'
