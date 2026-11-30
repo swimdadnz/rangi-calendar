@@ -2,7 +2,23 @@
 
 A responsive, school-colour-inspired, **unofficial supporter calendar** for Rangitoto College at the 4-9 December 2026 Trans-Tasman Water Polo Tournament in Perth.
 
-The site displays a two-week **wall calendar** (or full December), four colour categories, a New Zealand / Perth timezone switch, clickable game details, and read-only subscriptions. A results-driven simulation determines the cumulative chance that Rangitoto plays at each date/time across **all** feasible knockout routes.
+The site displays a two-week **wall calendar** (or full December), four colour categories, a Perth-default / New Zealand timezone switch, clickable game details, a mobile **Fixtures & Results** entry tab, and read-only subscriptions. A results-driven simulation determines the cumulative chance that Rangitoto plays at each date/time across **all** feasible knockout routes.
+
+
+## Update an already-live GitHub Pages repository (updates-only patch)
+
+If you have an existing live version, download and extract the **updates-only** ZIP. It contains only:
+
+- `index.html`, `styles.css`, `app.js`, `results.js` (the complete Results tab, online score reconciliation, editable confirmed scores, deliberate correction approval, Perth-default timezone and larger mobile text),
+- `update_feed.py` (generated data includes the 80 cap allocations and published results),
+- `.github/workflows/update-calendar.yml` (watches `results.js` for future deployments), and
+- `README.md` (this guide).
+
+**Upload these files over the corresponding paths at your existing repository root**, retaining the `.github/workflows` directory. This is an update, **not a replacement repository**. The patch deliberately does **not** include `results.csv`, `official_ranks.csv`, `fixtures.csv`, or existing generated `.ics`/JSON files, so it will not reset scores or official pool ranks already in GitHub. Updating `index.html` or `update_feed.py` triggers the existing GitHub Actions deployment and regenerates the calendar and `site-data.js` using *your* repository's current `results.csv`.
+
+On a phone the visible text is **at least 15 CSS pixels** (approximately 11.25 points) in the main calendar and Results tab. Inputs and buttons are larger, and narrow screens present each calendar day in a full-width card. Desktop retains the seven-column wall calendar.
+
+If the Results tab briefly reports that fixture data is unavailable after committing, check **Actions** and wait for the updated Pages deployment: the old `site-data.js` does not have the full fixture list, and the first new deployment regenerates it automatically.
 
 ## 1. Publish to GitHub Pages (one-time setup)
 
@@ -38,9 +54,33 @@ The hosted page has accurate backgrounds. Apple, Outlook and Google may **ignore
 
 ### Perth / New Zealand time convention
 
-All tournament match times are sourced in **Australia/Perth AWST** and exported into the feed as absolute UTC instants. Auckland in December observes **NZDT, five hours ahead**. The wall calendar switch reassigns entries to the correct **date** as well as clock time. For example, Mon 7 Dec 19:00 Perth is Tue 8 Dec 00:00 NZDT. Visitors can click each event for both times and potential venues.
+All tournament match times are sourced in **Australia/Perth AWST** and exported into the feed as absolute UTC instants. Auckland in December observes **NZDT, five hours ahead**. Perth (AWST, UTC+8) is the **default for first-time visitors**, on both tabs. Visitors who deliberately switch to NZDT keep their selection in browser storage. The switch reassigns entries to the correct **date** as well as clock time. For example, Mon 7 Dec 19:00 Perth is Tue 8 Dec 00:00 NZDT. Visitors can click each event for both times and potential venues.
 
-## 3. Recalculate when you have results
+## 3. Enter and publish scores using only your phone
+
+Open the published site, then select **Fixtures & results**. The tab provides all **80 actual fixtures**, including the exact **LIGHT CAPS / DARK CAPS** school allocations for pool games, game number, venue, Perth/NZ time switch, and two touch-friendly final-score fields. Filter by Rangitoto matches, pool games, playoff games, recorded/unrecorded games, or search for a school.
+
+For playoff games, the organiser initially lists qualifying seeds rather than schools. As group scores and bracket results are entered, the page can **provisionally infer** the likely school from the bracket; **check the official draw**. You can manually select the actual school in each cap position. Do **not** enter a playoff result until you can confirm both schools.
+
+Scores are automatically stored **as local drafts on that device**. This is a static GitHub Pages website and has **no server-side editor or login**. Edits are not public and will not reach subscribers until the CSV is committed to the repository.
+
+### Publishing from iPhone or Android
+
+1. Enter final scores on the **Fixtures & results** tab. You do not need to enter all games: Rangitoto-only results are supported. The export includes all previous published results plus your latest changes.
+2. Tap **Check & sync online scores**. A score that matches the **deployed** calendar shows **Confirmed online** but stays editable. A score that is missing online shows **Awaiting publication**; it is still only on this phone. If an online score differs, the two versions appear together. Choose **Use online score**, or, for a genuine correction, choose **Keep my correction** and approve that override. Re-editing a correction revokes its approval.
+3. Tap **Download results.csv**. The site checks the deployed online data again *before every export* and blocks unresolved conflicts or an unsuccessful online check. Save the file to your phone's Files/Downloads folder. Its name must remain exactly `results.csv`.
+4. Sign into your GitHub repository using your phone browser (not necessarily the GitHub mobile app). Choose **Add file > Upload files**, select the downloaded `results.csv`, and commit. If that menu is unavailable on mobile, request the desktop version of the page. **If GitHub refuses to overwrite the existing `results.csv` via upload**, use step 5 instead.
+5. **Alternative (often easier on a phone):** Tap **Copy CSV for GitHub** on the tournament site, open the existing repository `results.csv` page, choose **Edit** (pencil), select the entire file contents, paste the copied CSV text, then **Commit changes**. The live site offers an **Open results.csv on GitHub** shortcut when hosted on an ordinary `username.github.io/repository` address.
+6. The GitHub Action automatically reruns the probabilities and rebuilds the `.ics` feed at the **same subscription URL**. It does **not** require you to run Python or to edit any other file.
+7. After the GitHub Pages deployment completes, return to the Results tab and tap **Check & sync online scores**. Local entries that now match online results are marked **Confirmed online**. You can still edit them. If the website reports **Awaiting publication**, the public calendar still does not show that score: check the GitHub Action and try the button again once it is deployed. A genuinely different online score must be reviewed, not just waited out.
+
+**Before exporting:** The phone must be connected so the deployed calendar can be checked. If a result conflicts with the public score, explicitly approve any correction; otherwise the export is refused. Both numeric final scores must be filled in, using light caps first. For playoffs, select both actual school names and record a decisive winner. Invalid or incomplete scores cause the export to stop with a specific list of games needing attention. For matches still in progress, leave both scores blank.
+
+**Important:** Other parents can see the public Results tab and type scores into their own browser, but only someone who can commit to the GitHub repository can publish changes. The site never asks for your GitHub password or token. Local draft scores are not uploaded to a server; the online check only **downloads** the published score snapshot.
+
+**Race condition to be aware of:** This static-site workflow compares against `site-data.json` on the **deployed GitHub Pages website**, not an un-deployed commit to the repository. If you commit a CSV while another operator simultaneously commits different scores, the later commit may override the earlier one. Keep only one person responsible for publishing. Wait for the GitHub Pages deployment before starting another export. GitHub account permissions remain the actual publication control; the UI approval is an accidental-overwrite safeguard, not a lock or authentication measure.
+
+## 4. Recalculate when you have results
 
 `results.csv` contains the cumulative results. **Keep every previously entered match**, and only add or edit new ones. The CSV header is:
 
@@ -83,10 +123,10 @@ The updater does the following:
 
 - Strength ratings, eligibility and pool tie-breaking rules are uncertain. Team strengths are subjective and this is not a statistically validated prediction.
 - The tournament may update or change fixtures; any draw amendments must be applied to `fixture_and_ratings.py` as well.
-- A calendar client may cache removed events for many hours. The public website updates after GitHub Actions deploys and a page refresh.
+- A calendar client may cache removed events for many hours. The public website updates after GitHub Actions deploys. The Results tab's Check & sync button refreshes the currently open calendar as well; other viewers may need to refresh their page.
 - This is an **unofficial supporters' page**, not an official Rangitoto College service. Do not place private student details in the public repository.
 
-## 4. Visual assets and attribution
+## 5. Visual assets and attribution
 
 The design uses school navy and crimson, a serif heading style, and live-linked imagery:
 
@@ -98,12 +138,12 @@ The design uses school navy and crimson, a serif heading style, and live-linked 
 
 School trademarks and photos remain property of their owners. If wider publication requires permission, request it from the college.
 
-## 5. Technical files included
+## 6. Technical files included
 
 | File | Purpose |
 | --- | --- |
-| `index.html`, `styles.css`, `app.js` | Responsive wall calendar; these are hand-authored design files and are **not overwritten** by updates |
-| `site-data.js`, `site-data.json` | Auto-generated schedule data, also supports preview using a local `file://` URL |
+| `index.html`, `styles.css`, `app.js`, `results.js` | Responsive wall calendar, mobile results desk and online reconciliation; these design files are **not overwritten** by results updates |
+| `site-data.js`, `site-data.json` | Auto-generated schedule **and published results/fixture** data, also supports preview using a local `file://` URL |
 | `update_feed.py`, `fixture_and_ratings.py` | Probabilistic model and ICS generator |
 | `fixtures.csv` | All 80 official match times and venues |
 | `results.csv`, `official_ranks.csv` | Editable user inputs |

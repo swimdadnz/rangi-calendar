@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0a315c">
   <meta name="description" content="Rangitoto College at the 2026 Trans-Tasman Water Polo Tournament: confirmed matches, probability-weighted playoff times and a live calendar subscription.">
   <title>Rangitoto Water Polo | Trans-Tasman 2026</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261130-3">
 </head>
 <body>
   <header class="hero">
@@ -30,7 +30,16 @@
     <p class="hero-photo-credit">Water polo photography: Rangitoto College (2025 National Champions)</p>
   </header>
 
+
+  <nav class="page-tabs-wrap" aria-label="Website sections">
+    <div class="page-tabs shell" role="tablist" aria-label="Website sections">
+      <button type="button" class="page-tab active" id="tabCalendar" role="tab" aria-controls="panelCalendar" aria-selected="true">Calendar &amp; probabilities</button>
+      <button type="button" class="page-tab" id="tabResults" role="tab" aria-controls="panelResults" aria-selected="false">Fixtures &amp; results <span class="tab-count">80 games</span></button>
+    </div>
+  </nav>
+
   <main>
+    <div id="panelCalendar" role="tabpanel" aria-labelledby="tabCalendar">
     <section class="intro shell" aria-label="Tournament overview">
       <div class="intro-heading">
         <p class="eyebrow crimson">THE ROAD TO FINALS</p>
@@ -54,8 +63,8 @@
           <div class="calendar-controls">
             <div class="control-label">DISPLAY TIMES IN</div>
             <div class="segmented" role="group" aria-label="Timezone selector">
-              <button id="tzNZ" class="segment active" type="button" aria-pressed="true">New Zealand <small>NZDT</small></button>
-              <button id="tzPerth" class="segment" type="button" aria-pressed="false">Perth <small>AWST</small></button>
+              <button id="tzNZ" class="segment" type="button" aria-pressed="false">New Zealand <small>NZDT</small></button>
+              <button id="tzPerth" class="segment active" type="button" aria-pressed="true">Perth <small>AWST</small></button>
             </div>
           </div>
         </div>
@@ -66,7 +75,7 @@
           <span class="legend-item"><i class="swatch unlikely"></i><b>Unlikely</b><small>Under 10%</small></span>
         </div>
         <div class="calendar-tools">
-          <span class="tz-note" id="tzNote">Showing NZDT (Auckland). Some evening Perth games appear the following day in NZ.</span>
+          <span class="tz-note" id="tzNote">Showing Perth (AWST, UTC+8) times. For Auckland, add five hours; the subscription adjusts automatically.</span>
           <button class="text-button" type="button" id="toggleMonth" aria-expanded="false">Show full month <span aria-hidden="true">&#8595;</span></button>
         </div>
         <div class="wall-calendar" role="region" aria-label="Calendar by day">
@@ -94,6 +103,67 @@
         <p class="micro">Subscription URL becomes public only after this package is deployed on GitHub Pages.</p>
       </div>
     </section>
+
+    </div>
+    <section id="panelResults" class="results-section shell" role="tabpanel" aria-labelledby="tabResults" hidden>
+      <div class="results-title-row">
+        <div>
+          <p class="eyebrow crimson">2026 TRANS-TASMAN TOURNAMENT / SCORES</p>
+          <h2>Fixtures <em>&amp; results.</em></h2>
+          <p class="results-intro">See light- and dark-cap allocations for all 80 games. Enter final scores, check which ones are confirmed online, then export a complete <code>results.csv</code> for GitHub. Published scores remain editable if you need to correct a mistake.</p>
+        </div>
+        <div class="results-timezone">
+          <p class="control-label">SHOW GAME TIMES IN</p>
+          <div class="segmented" role="group" aria-label="Results timezone">
+            <button type="button" class="segment" id="resultsTZnz">NZDT <small>NZ</small></button>
+            <button type="button" class="segment active" id="resultsTZperth">AWST <small>Perth</small></button>
+          </div>
+        </div>
+      </div>
+      <div class="results-notice" role="note">
+        <strong>Scores on this phone are drafts until published.</strong> Check &amp; sync compares your entries with results in the <em>deployed calendar</em>. A match is marked <strong>Confirmed online</strong> but remains editable. Local scores not yet online are marked <strong>Awaiting publication</strong>. When local and published scores differ, choose which version to keep before export. The public calendar updates only after a GitHub commit and successful deployment.
+      </div>
+      <div class="results-summary" id="resultsSummary" aria-live="polite"></div>
+      <div class="results-actionbar">
+        <button type="button" id="syncResults" class="btn btn-outline">Check &amp; sync online scores</button>
+        <button type="button" id="downloadResults" class="btn btn-navy">Download results.csv</button>
+        <button type="button" id="copyResults" class="btn btn-outline">Copy CSV for GitHub</button>
+        <a class="btn btn-outline" id="openGitHubResults" href="#" target="_blank" rel="noopener noreferrer" hidden>Open results.csv on GitHub</a>
+        <button type="button" id="discardDraft" class="results-link-button">Discard local edits</button>
+      </div>
+      <p id="onlineSyncMessage" class="results-online-sync" role="status" aria-live="polite">Online scores have not been checked yet. Press Check &amp; sync before exporting; every export also checks automatically.</p>
+      <div class="results-filterbar">
+        <label>Show
+          <select id="resultsFilter" aria-label="Filter fixtures">
+            <option value="all">All 80 games</option>
+            <option value="rangi">Rangitoto games</option>
+            <option value="pool">Pool games (1-40)</option>
+            <option value="finals">Playoffs &amp; finals (41-80)</option>
+            <option value="unscored">Awaiting scores</option>
+            <option value="review">Needs review (conflicts)</option>
+            <option value="scored">With scores</option>
+          </select>
+        </label>
+        <label>Search school or game
+          <input id="resultsSearch" type="search" placeholder="e.g. Rangitoto, G48, Shore">
+        </label>
+        <span class="results-showing" id="resultsShowing"></span>
+      </div>
+      <div id="resultsList" class="fixture-days" aria-live="polite"></div>
+      <details class="results-help" id="resultsHelp">
+        <summary>How to publish an update from an iPhone or Android</summary>
+        <ol>
+          <li>Enter scores on this device. Both cap-side scores are required; for playoffs, explicitly select each actual school. Your changes remain private to this browser.</li>
+          <li>Tap <strong>Check &amp; sync online scores</strong>. A match with the published calendar is marked <strong>Confirmed online</strong>, without locking any cells. If a result is missing online, it stays <strong>Awaiting publication</strong>. If a score differs, compare both versions and choose <strong>Use online score</strong> or <strong>Keep my correction</strong>. A correction requires confirmation before export.</li>
+          <li>Tap <strong>Download results.csv</strong> and save it to Files/Downloads. It contains all previously published results plus local changes. The site re-checks the live calendar first and blocks unresolved conflicts or network errors.</li>
+          <li>Open your GitHub repository in your phone's browser. Choose <strong>Add file &gt; Upload files</strong>, select <code>results.csv</code>, and commit to <code>main</code>. If the browser does not offer file upload or refuses to replace the existing filename, use the copy-and-paste method below.</li>
+          <li>Alternatively, tap <strong>Copy CSV for GitHub</strong>, open the repo's existing <code>results.csv</code>, choose Edit (pencil), replace the entire text and commit.</li>
+          <li>Wait for <strong>Actions &gt; Publish updated Rangitoto calendar</strong> to succeed. Then come back and tap <strong>Check &amp; sync online scores</strong>. Scores that match will show <strong>Confirmed online</strong>. Pending scores mean the published calendar does not yet reflect them; try again after deployment. Subscribers may refresh later.</li>
+        </ol>
+        <p><strong>Corrections:</strong> A published score remains editable. Editing it creates a correction draft; the site will show both scores and require you to approve the change before exporting it. If another device has published different results, you must resolve that conflict instead of silently overwriting it. Browser drafts are per device; GitHub remains the source of truth for published data. An explicit correction is not a GitHub security permission.</p>
+        <p><strong>Playoff teams:</strong> Before pool standings are final, the draw lists seeds such as 2A and 3C. Select the actual light- and dark-cap schools when known. Inferred schools from complete scores are provisional until you verify against the organiser's official ladder.</p>
+      </details>
+    </section>
   </main>
 
   <footer class="footer">
@@ -103,6 +173,7 @@
   <dialog id="gameDialog" class="game-dialog" aria-labelledby="gameTitle"><div class="dialog-inner"><button type="button" id="closeDialog" class="dialog-close" aria-label="Close details">&times;</button><span id="gameType" class="dialog-type"></span><h3 id="gameTitle"></h3><div id="gameDetails" class="game-details"></div><button type="button" class="btn btn-navy dialog-dismiss" id="dismissDialog">Close details</button></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="site-data.js"></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=20261130-3" defer></script>
+  <script src="results.js?v=20261130-3" defer></script>
 </body>
 </html>

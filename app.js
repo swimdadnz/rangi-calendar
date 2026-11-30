@@ -10,9 +10,9 @@
   const toggleMonth = document.getElementById('toggleMonth');
   const dialog = document.getElementById('gameDialog');
   const toast = document.getElementById('toast');
-  let zone = 'nz';
+  let zone = 'perth';
   let fullMonth = false;
-  try { zone = localStorage.getItem('rangiTimezone') === 'perth' ? 'perth' : 'nz'; } catch (_) {}
+  try { zone = localStorage.getItem('rangiTimezone') === 'nz' ? 'nz' : 'perth'; } catch (_) {}
   if (!source || !Array.isArray(source.events)) {
     root.textContent = 'Calendar data is not available. Re-run update_feed.py to regenerate site-data.js.';
     return;
@@ -86,12 +86,12 @@
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open','');
   }
-  tzNZ.addEventListener('click',() => { zone='nz';try { localStorage.setItem('rangiTimezone',zone); } catch (_) {} render(); });
-  tzPerth.addEventListener('click',() => { zone='perth';try { localStorage.setItem('rangiTimezone',zone); } catch (_) {} render(); });
+  tzNZ.addEventListener('click',() => { zone='nz';try { localStorage.setItem('rangiTimezone',zone); } catch (_) {} render(); window.dispatchEvent(new CustomEvent('rangi:timezone-change',{detail:{zone}})); });
+  tzPerth.addEventListener('click',() => { zone='perth';try { localStorage.setItem('rangiTimezone',zone); } catch (_) {} render(); window.dispatchEvent(new CustomEvent('rangi:timezone-change',{detail:{zone}})); });
   toggleMonth.addEventListener('click',() => {fullMonth=!fullMonth;render();});
   for (const id of ['closeDialog','dismissDialog']) document.getElementById(id).addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click', e => {if(e.target===dialog)dialog.close();});
-  const url = new URL('rangi.ics', location.href);
+  const url = new URL('rangi.ics', document.baseURI);
   document.getElementById('feedUrl').textContent = (location.protocol === 'file:' ? 'Deploy to GitHub Pages to activate the public feed: ' : '') + url.href;
   if (location.protocol !== 'file:') {
     const appleUrl = url.href.replace(/^https?:/,'webcal:');
@@ -104,6 +104,14 @@
     try {await navigator.clipboard.writeText(url.href);message('Subscription URL copied');}
     catch (_) {const input=document.createElement('input');input.value=url.href;document.body.append(input);input.select();
       try {document.execCommand('copy');message('Subscription URL copied');} catch (_) {message('Select and copy the URL shown above.');} input.remove();}
+  });
+  window.addEventListener('rangi:published-data',event => {
+    if(!event.detail || !Array.isArray(event.detail.events))return;
+    Object.assign(source,event.detail);
+    document.getElementById('statConfirmed').textContent=String(source.events.filter(e=>e.category==='confirmed' && e.games.some(g=>[8,20,29,38].includes(g))).length);
+    document.getElementById('statPotential').textContent=String(source.events.filter(e=>!e.games.some(g=>[8,20,29,38].includes(g))).length);
+    document.getElementById('statSim').textContent=source.simulations>=1000 ? Math.round(source.simulations/1000)+'k' : source.simulations;
+    render();
   });
   render();
 })();

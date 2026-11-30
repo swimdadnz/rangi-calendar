@@ -337,7 +337,15 @@ def write_site_data(state,events,results):
     generated=datetime.now(timezone.utc).isoformat(timespec='seconds')
     obj={'generated_utc':generated,'reported_results':state['reported_results'],
          'simulations':state['runs'],'pool_position_probabilities':state['rank_probabilities'],
-         'events':data,'source_fixture':F.BASE,'timezone_note':'NZDT is 5 hours ahead of Perth AWST in December'}
+         'events':data,
+         'fixtures':[{'game':m['game'],'perth_date':m['date'],'perth_time':m['perth'],
+                      'stage':m['stage'],'light_caps':m['a'],'dark_caps':m['b'],'venue':m['venue']} for m in M],
+         'teams':list(NAMES),'groups':dict(G),
+         'results':[{'game':g,'light_score':r['left'],'dark_score':r['right'],
+                     'light_team':r['left_team'] or (M[g-1]['a'] if g<=40 else ''),
+                     'dark_team':r['right_team'] or (M[g-1]['b'] if g<=40 else '')} for g,r in sorted(results.items())],
+         'official_ranks':[],
+         'source_fixture':F.BASE,'timezone_note':'NZDT is 5 hours ahead of Perth AWST in December'}
     (DIR/'site-data.json').write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     # script loaded directly works on file:// preview without web server
     (DIR/'site-data.js').write_text('window.RANGI_SITE_DATA = '+json.dumps(obj,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf8')
