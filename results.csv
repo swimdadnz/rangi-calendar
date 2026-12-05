@@ -1,1 +1,21 @@
-game,light_score,dark_score,light_team,dark_team
+﻿game,light_score,dark_score,light_team,dark_team
+1,22,3,Newington College,Westlake Boys High School
+2,14,3,Sacred Heart College,Scotch College
+3,12,10,Shore School,Aquinas College
+4,13,9,Wesley College,King's College
+5,8,3,Christ Church Grammar School,Knox Grammar School
+6,18,8,Christchurch Boys' High School,Trinity Grammar School
+7,7,12,The Scots College,Tauranga Boys' College
+8,4,8,Kristin School,Rangitoto College
+9,13,11,Newington College,Rosmini College
+10,5,16,St Joseph's College,Sacred Heart College
+11,15,14,Melbourne High School,Wesley College
+12,7,15,Hale School,Shore School
+13,17,8,Christ Church Grammar School,Westlake Boys High School
+14,6,13,Scotch College,Christchurch Boys' High School
+15,17,7,King's College,The Scots College
+16,15,4,Aquinas College,Kristin School
+17,7,14,Knox Grammar School,Rosmini College
+18,7,12,Trinity Grammar School,St Joseph's College
+19,11,10,Tauranga Boys' College,Melbourne High School
+20,11,5,Rangitoto College,Hale School
