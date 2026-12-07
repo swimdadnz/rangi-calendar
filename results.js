@@ -9,8 +9,10 @@
   const list = document.getElementById('resultsList');
   const tabCalendar = document.getElementById('tabCalendar');
   const tabResults = document.getElementById('tabResults');
+  const tabStats = document.getElementById('tabStats');
   const panelCalendar = document.getElementById('panelCalendar');
   const panelResults = document.getElementById('panelResults');
+  const panelStats = document.getElementById('panelStats');
   const DRAFT_KEY = 'rangi-waterpolo-results-draft-v1';
   const RESET_KEY = 'rangi-waterpolo-reset-pending-v1';
   const BLANK_CSV = 'game,light_score,dark_score,light_team,dark_team\r\n';
@@ -113,11 +115,11 @@
     return {dateKey:x.year+'-'+x.month+'-'+x.day,day:x.weekday+' '+Number(x.day)+' '+new Intl.DateTimeFormat('en-GB',{timeZone:tz,month:'long'}).format(stamp)+' '+x.year,
       time:x.hour+':'+x.minute};
   }
-  function makeStanding(teamList,games) {
-    if (!teamList || !games.length || !games.every(g => complete(current(g.game)))) return null;
+  function makeStanding(teamList,games,scoreFor=current) {
+    if (!teamList || !games.length || !games.every(g => complete(scoreFor(g.game) || emptyRecord()))) return null;
     const st = new Map(teamList.map(t=>[t,{team:t,points:0,gf:0,ga:0}]));
     for (const f of games) {
-      const r=current(f.game);
+      const r=scoreFor(f.game);
       const a=Number(r.light_score),b=Number(r.dark_score);
       const left=st.get(f.light_caps),right=st.get(f.dark_caps);
       if (!left || !right)return null;
@@ -127,6 +129,12 @@
     const ordered=[...st.values()].sort((a,b)=>b.points-a.points || (b.gf-b.ga)-(a.gf-a.ga) || b.gf-a.gf || a.team.localeCompare(b.team));
     // The public generator also declines to infer a rank on exact points/GD
     // ties. Do not show an apparently known matchup from a guessed tie-break.
+    // Melbourne High School is administratively classified fifth in Group C.
+    // Preserve the match results and sporting form; only adjust knockout seeding.
+    if(teamList.includes('Melbourne High School')){
+      const candidate=ordered.find(t=>t.team==='Melbourne High School');
+      if(candidate){ordered.splice(ordered.indexOf(candidate),1);ordered.push(candidate);}
+    }
     return ordered.map(x=>ordered.filter(y=>y.points===x.points && (y.gf-y.ga)===(x.gf-x.ga)).length===1 ? x.team : '');
   }
   const route = {
@@ -137,11 +145,59 @@
     72:[['L',64],['L',63]],74:[['W',64],['W',63]],75:[['L',68],['L',67]],76:[['L',66],['L',65]],
     77:[['W',68],['W',67]],78:[['W',66],['W',65]],79:[['L',69],['L',71]],80:[['W',69],['W',71]]
   };
+  // Official classifications in site-data are generated from the same
+  // official_ranks.csv used for the public calendar and subscription feed.
+  // In a fully published pool, use the published bracket, not old phone drafts.
+  // In an incomplete pool, local drafts can preview unconfirmed positions;
+  // explicit organiser positions still take precedence over that preview.
+  function officialPositions(group){
+    const records=data.official_ranks || [];
+    const out={};
+    if(Array.isArray(records)){
+      for(const row of records){
+        if(row && row.group===group && /^[1-5]$/.test(String(row.rank)) &&
+           (groups[group]||[]).includes(row.team))out[Number(row.rank)]=row.team;
+      }
+    }else if(records && typeof records==='object'){
+      const src=records[group]||{};
+      for(const [rank,team] of Object.entries(src)){
+        if(/^[1-5]$/.test(rank) && (groups[group]||[]).includes(team))out[Number(rank)]=team;
+      }
+    }
+    return out;
+  }
+  function rankedPool(group){
+    const groupGames=fixtures.filter(f=>f.stage==='Group '+group);
+    const publishedComplete=groupGames.length===10 &&
+      groupGames.every(f=>complete(published.get(f.game)||emptyRecord()));
+    // Once the GitHub deployment contains the complete pool, use those
+    // published positions until a new result is actually published.
+    const scoreFor=publishedComplete
+      ? (game=>published.get(game)||emptyRecord()) : current;
+    const result=makeStanding(groups[group],groupGames,scoreFor);
+    const ranked=result ? result.slice() : ['','','','',''];
+    if(publishedComplete){
+      // Source-of-truth positions from the Python resolver also reflect
+      // organiser overrides, including administrative classification changes.
+      const known=(data.pool_positions||{})[group]||{};
+      for(let rank=1;rank<=5;rank++){
+        if(Object.prototype.hasOwnProperty.call(known,String(rank))){
+          ranked[rank-1]=known[String(rank)];
+        }
+      }
+    }
+    // Explicit organiser ranks always override any scoring-based position.
+    // Remove the team from a displaced rank rather than showing it twice.
+    const priority=officialPositions(group);
+    for(const [pos,team] of Object.entries(priority)){
+      for(let i=0;i<ranked.length;i++)if(ranked[i]===team)ranked[i]='';
+      ranked[Number(pos)-1]=team;
+    }
+    return ranked;
+  }
   function resolveAll(){
     const ranks={};
-    for (const group of 'ABCD') {
-      ranks[group]=makeStanding(groups[group],fixtures.filter(f=>f.stage==='Group '+group));
-    }
+    for (const group of 'ABCD') ranks[group]=rankedPool(group);
     const slots = {};
     function seed(v) {
       const m=/^([1-5])([ABCD])$/.exec(v);
@@ -163,8 +219,12 @@
         left=resultTeam(route[g][0][1],route[g][0][0]);
         right=resultTeam(route[g][1][1],route[g][1][0]);
       }
-      // Operator-entered participants override bracket inference, but are checked at export.
-      if(g>40){if(rec.light_team)left=rec.light_team;if(rec.dark_team)right=rec.dark_team;}
+      // Scores with explicitly selected playoff schools may fill unknown
+      // slots, but cannot replace an already-known organiser bracket seed.
+      if(g>40){
+        if(rec.light_team && !left)left=rec.light_team;
+        if(rec.dark_team && !right)right=rec.dark_team;
+      }
       slots[g]={light:left,dark:right,placeholderLight:f.light_caps,placeholderDark:f.dark_caps};
     }
     const fifth=[41,42,59,60,61,62].map(id=>byId.get(id));
@@ -433,6 +493,11 @@
       if(f.game>40){
         if(!rec.light_team||!rec.dark_team){errors.push('Game '+f.game+': explicitly select both actual schools (light and dark caps), even if the draw suggests them.');continue;}
         if(rec.light_team===rec.dark_team){errors.push('Game '+f.game+': both cap sides have the same school.');continue;}
+        if((match.light && rec.light_team!==match.light)||(match.dark && rec.dark_team!==match.dark)){
+          errors.push('Game '+f.game+': selected schools conflict with the published/official bracket ('+
+            (match.light||'?')+' vs '+(match.dark||'?')+'). Update official_ranks.csv or correct the selection before exporting.');
+          continue;
+        }
         if(![41,42,59,60,61,62].includes(f.game)&&rec.light_score===rec.dark_score){
           errors.push('Game '+f.game+': the knockout needs a winner. Enter the official decisive score.');continue;
         }
@@ -493,6 +558,9 @@
       published.clear();
       for(const [g,r] of newest)published.set(g,r);
       onlineVersion=latest.generated_utc;
+      // Refresh organiser placements and published matchup seeds alongside
+      // scores, so Check & sync works without a full browser reload.
+      Object.assign(data,latest);
       const resetCompleted=!!pendingReset && newest.size===0;
       if(resetCompleted){
         pendingReset=null;saveReset();
@@ -583,22 +651,29 @@
     feedback('Local changes discarded; showing published results again.');
   });
   function showPanel(which,updateHash){
-    const result=which==='results';
-    panelResults.hidden=!result;panelCalendar.hidden=result;
-    tabCalendar.classList.toggle('active',!result);tabResults.classList.toggle('active',result);
-    tabCalendar.setAttribute('aria-selected',String(!result));tabResults.setAttribute('aria-selected',String(result));
-    tabCalendar.tabIndex=result?-1:0;tabResults.tabIndex=result?0:-1;
-    if(updateHash) { try { history.replaceState(null,'',result?'#results':'#calendar'); } catch (_) { /* Embedded previews may not permit history updates. */ } }
+    const result=which==='results',stats=which==='stats',cal=which==='calendar';
+    panelResults.hidden=!result;panelCalendar.hidden=!cal;panelStats.hidden=!stats;
+    for(const [el,active] of [[tabCalendar,cal],[tabResults,result],[tabStats,stats]]){
+      el.classList.toggle('active',active);
+      el.setAttribute('aria-selected',String(active));el.tabIndex=active?0:-1;
+    }
+    if(updateHash) { try { history.replaceState(null,'','#'+(stats?'stats':result?'results':'calendar')); } catch (_) { /* Embedded previews may not permit history updates. */ } }
     if(result)renderList();
+    if(stats)window.dispatchEvent(new Event('rangi:stats-open'));
   }
   tabCalendar.addEventListener('click',()=>showPanel('calendar',true));
   tabResults.addEventListener('click',()=>showPanel('results',true));
-  window.addEventListener('hashchange',()=>{if(location.hash==='#results')showPanel('results',false);else if(location.hash==='#calendar'||location.hash==='#subscribe')showPanel('calendar',false);});
+  tabStats.addEventListener('click',()=>showPanel('stats',true));
+  window.addEventListener('hashchange',()=>{
+    if(location.hash==='#results')showPanel('results',false);
+    else if(location.hash==='#stats')showPanel('stats',false);
+    else if(location.hash==='#calendar'||location.hash==='#subscribe')showPanel('calendar',false);
+  });
   window.addEventListener('rangi:results-zone',ev=>{
     const id=ev.detail.zone==='nz'?'tzNZ':'tzPerth';document.getElementById(id).click();
   });
   renderList();
-  showPanel(location.hash==='#results'?'results':'calendar',false);
+  showPanel(location.hash==='#results'?'results':location.hash==='#stats'?'stats':'calendar',false);
   if (location.protocol === 'http:' || location.protocol === 'https:') {
     checkOnlineScores().catch(() => { /* No connection: retain local entries and visible warning. */ });
   }

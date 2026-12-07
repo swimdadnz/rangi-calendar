@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 from scipy.optimize import minimize
 import fixture_and_ratings as F
+import team_stats as PoolStats
 
 DIR=Path(__file__).parent.resolve()
 NZ=ZoneInfo('Pacific/Auckland'); PERTH=ZoneInfo('Australia/Perth')
@@ -69,6 +70,8 @@ def load_official_ranks(file):
                 group=row['group'].strip().upper();rank=int(row['rank']);team=row['team'].strip()
                 assert group in G and 1<=rank<=5 and team in G[group]
                 assert rank not in out[group] and team not in out[group].values()
+                if group=='C' and team=='Melbourne High School' and rank!=5:
+                    raise ValueError('Melbourne High School is administratively fifth in Group C; an organiser correction needs a rules update')
             except (AssertionError,KeyError,ValueError,AttributeError) as e:
                 raise ValueError(f'Official ranking CSV line {line}: unknown team, bad rank or duplicate') from e
             out[group][rank]=team
@@ -149,10 +152,19 @@ def simulate(results,n=300000,seed=20261201,official=None):
                 gd[:,i]+=margin;gd[:,j]-=margin
         rank_score=pts*100+gd+rng.random((n,5))*.01
         orders[g]=ix[np.argsort(-rank_score,axis=1)]
+    # User-reported tournament administration: Melbourne High School cannot
+    # advance and is classified fifth in Group C regardless of its scoreline.
+    # This is a CLASSIFICATION adjustment, not a downgrade of its strength.
+    mel=IDX['Melbourne High School']
+    corder=orders['C']
+    orders['C']=np.concatenate((corder[corder!=mel].reshape((n,4)),
+                                np.full((n,1),mel,dtype=np.int16)),axis=1)
     # If the organiser has provided official ranks, use them to resolve
     # unpublished tie-break rules even without having all individual scores.
     # A complete 1..5 list pins the group directly; a partial list filters
     # the scenarios for which those positions are true.
+    if 'C' in (official or {}) and 5 in official['C'] and official['C'][5]!='Melbourne High School':
+        raise ValueError('Group C fifth-place entry contradicts Melbourne High School administrative placement; verify tournament ruling')
     for group,records in (official or {}).items():
         if len(records)==5:
             orders[group]=np.tile(np.array([IDX[records[k]] for k in range(1,6)],dtype=np.int16),(n,1))
@@ -216,11 +228,37 @@ def simulate(results,n=300000,seed=20261201,official=None):
     match(72,loses[64],loses[63]);match(74,wins[64],wins[63])
     for g,x,y,mode in [(75,68,67,'L'),(76,66,65,'L'),(77,68,67,'W'),(78,66,65,'W'),(79,69,71,'L'),(80,69,71,'W')]:
         what=loses if mode=='L' else wins;match(g,what[x],what[y])
+    # All 20 final places are uniquely defined by the ten classification games.
+    # Calculate them from the SAME simulated playoff paths as the calendar
+    # (not a separate draw or independent place-probability model).
+    final_place=np.zeros(n,dtype=np.int16)
+    final_games=((80,1,2),(79,3,4),(77,5,6),(75,7,8),(78,9,10),
+                 (76,11,12),(74,13,14),(72,15,16),(73,17,18),(70,19,20))
+    final_memberships=np.zeros(n,dtype=np.int8)
+    for game,winner_place,loser_place in final_games:
+        win_mask=wins[game]==R
+        lose_mask=loses[game]==R
+        assert not np.any(win_mask & lose_mask),f'G{game}: impossible dual appearance'
+        final_memberships += (win_mask | lose_mask).astype(np.int8)
+        final_place[win_mask]=winner_place
+        final_place[lose_mask]=loser_place
     # Direct identity constraints for every reported game; all constraints honoured.
     survivors=int(valid.sum())
     if survivors<2000:raise ValueError(f'Only {survivors} of {n} samples consistent with specified participant identities; supply more upstream results, increase --runs, or check data.')
     present={g:((p1[g]==R)|(p2[g]==R))&valid for g in range(1,81)}
     assert np.all(np.sum([present[k] for k in range(1,81)],axis=0)[valid]==8)
+    assert np.all(final_memberships[valid]==1),'Every survivor must have exactly one final placing'
+    assert np.all((final_place[valid]>=1)&(final_place[valid]<=20))
+    for game,winner_place,loser_place in final_games:
+        playing=(final_place==winner_place)|(final_place==loser_place)
+        assert np.array_equal(present[game][valid],playing[valid]),f'Final G{game} != placement probabilities'
+    place_probs=[round(100*np.count_nonzero(valid & (final_place==r))/survivors,3)
+                 for r in range(1,21)]
+    brackets=((1,4),(5,8),(9,12),(13,16),(17,20))
+    grouped_placing={f'{a}-{b}':round(100*np.count_nonzero(valid &
+                          (final_place>=a)&(final_place<=b))/survivors,3)
+                      for a,b in brackets}
+    expected_place=round(float(np.mean(final_place[valid])),2)
     slot_to_games=defaultdict(list)
     for m in M[40:]:slot_to_games[(m['date'],m['perth'])].append(m['game'])
     rank_probs=[round(100*np.mean(ranks[valid]==r),2) for r in range(1,6)]
@@ -239,6 +277,8 @@ def simulate(results,n=300000,seed=20261201,official=None):
                       'by_game':{str(g):round(game_prob[g],2) for g in existing},
                       'by_pool_finish':{str(i):round(100*int(np.sum(mask&(ranks==i)))/survivors,2) for i in range(1,6)}})
     return {'runs':n,'surviving_runs':survivors,'rank_probabilities':rank_probs,'game_probabilities':game_prob,
+            'final_placing_probabilities':place_probs,'final_placing_groups':grouped_placing,
+            'expected_final_placing':expected_place,
             'time_slots':slots,'posterior':post_info,'reported_results':len(results),'official_pool_positions':sum(len(x) for x in (official or {}).values()),'source':F.BASE,
             'observed_rangi_games':[g for g,r in results.items() if r['left_team']=='Rangitoto College' or r['right_team']=='Rangitoto College']}
 
@@ -273,11 +313,17 @@ def infer_pool_positions(results, official=None):
                 stats[f['b']]['pts']+=3 if b>a else 2 if b==a else 1
                 stats[f['a']]['gd']+=a-b;stats[f['b']]['gd']+=b-a
             ranked=sorted(stats,key=lambda t:(-stats[t]['pts'],-stats[t]['gd'],t))
+            if group=='C':
+                # Melbourne remains in ALL statistical summaries, but is 5th for
+                # the knockout seed list under the user-reported eligibility restriction.
+                ranked=[team for team in ranked if team!='Melbourne High School']+['Melbourne High School']
             for i,team in enumerate(ranked):
                 # On exact points/GD ties, do not make up an organiser tie-break.
                 key=(stats[team]['pts'],stats[team]['gd'])
                 ties=[t for t in ranked if (stats[t]['pts'],stats[t]['gd'])==key]
                 if len(ties)==1:positions[group][i+1]=team
+        elif group=='C':
+            positions[group][5]='Melbourne High School'
         # An organiser-confirmed position takes precedence over inferred standings.
         for rank,team in (official or {}).get(group,{}).items():
             for old_rank,old_team in list(positions[group].items()):
@@ -408,7 +454,7 @@ def events_from_state(state,results,known):
         desc=(f'Rangitoto is scheduled in this kickoff with model probability {p:.2f}%. Status: {"played" if isplayed else "conditional"}.\n'
           f'Perth: {dt:%a %d %b %Y %H:%M} AWST.\nNZ: {nz_dt:%a %d %b %Y %H:%M} NZDT.\n'
           f'Possible games: {parts}. Venue(s): {" / ".join(s["venues"])}.\n'
-          +(f'Known matchup from published scores (pool ranking provisional until organiser confirmed): G{matchup["game"]}: {matchup["light"]} (LIGHT) vs {matchup["dark"]} (DARK).\n' if matchup else '')
+          +(f'Known matchup from published scores and official pool placings where provided: G{matchup["game"]}: {matchup["light"]} (LIGHT) vs {matchup["dark"]} (DARK).\n' if matchup else '')
           + f'Per-game probabilities: {json.dumps(s["by_game"])}.\nPool-finish probability contributions: {json.dumps(s["by_pool_finish"])}.\n'
           f'Themed colours within a single feed depend on client calendar support.\n'
           'Results supplied by operator; model estimates based on judgemental ratings. Draw '+F.BASE)
@@ -418,11 +464,16 @@ def events_from_state(state,results,known):
             'band':b,'color':col})
     return events
 
-def write_site_data(state,events,results,known):
+def write_site_data(state,events,results,known,pool_stats=None,official=None):
     """Create the browser data as a standalone JS file, including for local preview.
     Keep the HTML/CSS/JS design untouched after results updates.
     """
     slots={(s['perth_date'],s['perth_time']):s for s in state['time_slots']}
+    # Use the SAME organiser-priority bracket positions in both the Python
+    # calendar generator and the browser's Fixtures & Results tab.
+    pool_positions=infer_pool_positions(results,official)
+    official_records=[{'group':group,'rank':rank,'team':team}
+        for group in 'ABCD' for rank,team in sorted((official or {}).get(group,{}).items())]
     data=[]
     for e in sorted(events,key=lambda z:z['start']):
         dt=e['start'];nz=dt.astimezone(NZ)
@@ -448,7 +499,7 @@ def write_site_data(state,events,results,known):
             matchup=rangi_opponent(games,known)
             if matchup:
                 title=f'G{matchup["game"]} vs {matchup["opponent"]}'
-                detail+=' | Opponent inferred from published results (verify organiser standings)'
+                detail+=' | Opponent resolved from published results / official pool placings'
             if any(g in results and ('Rangitoto College' in (results[g]['left_team'],results[g]['right_team'])) for g in games):
                 for g in games:
                     if g in results and ('Rangitoto College' in (results[g]['left_team'],results[g]['right_team'])):
@@ -463,10 +514,13 @@ def write_site_data(state,events,results,known):
            'played':bool(r),'full_title':e['summary'],
            'opponent':opponent_details['opponent'] if opponent_details else (opp if pool else ''),
            'matchup':opponent_details or {},
-           'opponent_basis':'published-results-provisional' if opponent_details else ('scheduled-pool' if pool else '')})
+           'opponent_basis':'published-plus-official-ranks' if opponent_details and official else ('published-results-provisional' if opponent_details else ('scheduled-pool' if pool else ''))})
     generated=datetime.now(timezone.utc).isoformat(timespec='seconds')
     obj={'generated_utc':generated,'reported_results':state['reported_results'],
          'simulations':state['runs'],'pool_position_probabilities':state['rank_probabilities'],
+         'final_placing_probabilities':state['final_placing_probabilities'],
+         'final_placing_groups':state['final_placing_groups'],
+         'expected_final_placing':state['expected_final_placing'],
          'events':data,
          'known_matchups':{str(g):m for g,m in known.items() if m['light'] or m['dark']},
          'fixtures':[{'game':m['game'],'perth_date':m['date'],'perth_time':m['perth'],
@@ -475,7 +529,11 @@ def write_site_data(state,events,results,known):
          'results':[{'game':g,'light_score':r['left'],'dark_score':r['right'],
                      'light_team':r['left_team'] or (M[g-1]['a'] if g<=40 else ''),
                      'dark_team':r['right_team'] or (M[g-1]['b'] if g<=40 else '')} for g,r in sorted(results.items())],
-         'official_ranks':[],
+         'official_ranks':official_records,
+         'pool_positions':{group:{str(rank):team for rank,team in sorted(positions.items())}
+                           for group,positions in pool_positions.items()},
+         'pool_statistics':pool_stats or {},
+         'administrative_notice':'Melbourne High School* is classified 5th in Group C; reason not independently verified.',
          'source_fixture':F.BASE,'timezone_note':'NZDT is 5 hours ahead of Perth AWST in December'}
     (DIR/'site-data.json').write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     # script loaded directly works on file:// preview without web server
@@ -490,7 +548,27 @@ def main():
     for band,name in [('CONFIRMED','confirmed.ics'),('LIKELY','green.ics'),('POSSIBLE','orange.ics'),('UNLIKELY','red.ics')]:
         save_calendar([e for e in events if e['band']==band],DIR/name,f'Rangitoto 2026 - {band}',BANDS[band][1:])
     (DIR/'stats.json').write_text(json.dumps(st,indent=2)+'\n',encoding='utf8')
-    write_site_data(st,events,results,known)
+    # Statistics derived from published results only; never include local drafts.
+    complete_stats=PoolStats.build_statistics(a.results,full_only=False)
+    # Published pool classifications must agree with the official seed source.
+    # Sporting positions, goal differences, ratings and match scores are unchanged.
+    ranked_positions=infer_pool_positions(results,official)
+    for school in complete_stats['teams']:
+        assigned=next((rank for rank,team in ranked_positions[school['group']].items()
+                       if team==school['school']),None)
+        if assigned is not None:school['classified_position']=assigned
+    stat_columns=['school','group','played','wins','draws','losses','points','gf','ga',
+                  'goal_difference','gf_per_game','ga_per_game','gd_per_game','goal_share',
+                  'capped_margin_per_game','strength_of_schedule','attack_index','defence_index',
+                  'adj_net','sporting_position','classified_position','adjusted_rank',
+                  'adjusted_sensitivity_range','is_melbourne','eligibility']
+    slim={'game_count':complete_stats['game_count'],
+          'all_pool_matches_complete':complete_stats['all_pool_matches_complete'],
+          'method':complete_stats['method'],
+          'administrative_override':complete_stats['administrative_override'],
+          'teams':[{k:t.get(k) for k in stat_columns} for t in complete_stats['teams']]}
+    (DIR/'pool-stats.json').write_text(json.dumps(slim,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    write_site_data(st,events,results,known,slim,official)
     print('Simulations:',st['runs'],'surviving:',st['surviving_runs'],'matches supplied:',len(results))
     print('Pool rank:',st['rank_probabilities'],'playoff slots:',len(st['time_slots']),'events:',len(events))
     for slot in st['time_slots']:

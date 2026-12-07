@@ -50,6 +50,52 @@
     card.addEventListener('click', () => openDetails(e));
     return card;
   }
+  // Final-place outcomes are derived by the Python simulator from the very
+  // same 80-game paths used for calendar time-slot probabilities.
+  function renderPlacings(){
+    const buckets=document.getElementById('placingBuckets');
+    const grid=document.getElementById('placingGrid');
+    const expected=document.getElementById('placingExpected');
+    if(!buckets||!grid||!expected)return;
+    buckets.replaceChildren();grid.replaceChildren();
+    const values=source.final_placing_probabilities;
+    const groups=source.final_placing_groups;
+    if(!Array.isArray(values)||values.length!==20||!groups){
+      grid.append(make('p','placing-data-unavailable','Final placing data unavailable. Rebuild the published calendar to calculate this forecast.'));
+      expected.textContent='—';return;
+    }
+    const labels=[['1-4','1st–4th','Top four'],['5-8','5th–8th','Top eight'],
+                  ['9-12','9th–12th','Midfield'],['13-16','13th–16th','Classification'],
+                  ['17-20','17th–20th','Fifth-place pool']];
+    const pct=v=>(Number(v)||0).toFixed(1)+'%';
+    expected.textContent=String(source.expected_final_placing||'—');
+    for(const [code,range,title] of labels){
+      const item=make('div','placing-bucket');
+      item.append(make('span','placing-bucket-name',title),
+                  make('strong','placing-bucket-value',pct(groups[code])),
+                  make('span','placing-bucket-range',range));
+      buckets.append(item);
+    }
+    const biggest=Math.max(5,...values.map(Number));
+    const ordinal=n=>n+(n%100>=11&&n%100<=13?'th':n%10===1?'st':n%10===2?'nd':n%10===3?'rd':'th');
+    for(let start=0;start<20;start+=4){
+      const group=make('div','placing-rank-group');
+      group.append(make('h4','placing-group-heading',`${ordinal(start+1)}–${ordinal(start+4)}`));
+      for(let place=start+1;place<=start+4;place++){
+        const prob=Number(values[place-1])||0;
+        const row=make('div','placing-rank');
+        row.setAttribute('aria-label',ordinal(place)+' place: '+pct(prob));
+        row.append(make('span','placing-rank-name',ordinal(place)));
+        const track=make('span','placing-rank-track');
+        const fill=make('span','placing-rank-fill');
+        fill.style.width=(100*prob/biggest).toFixed(2)+'%';
+        track.append(fill);row.append(track);
+        row.append(make('strong','placing-rank-prob',pct(prob)));
+        group.append(row);
+      }
+      grid.append(group);
+    }
+  }
   function render() {
     tzNZ.classList.toggle('active', zone === 'nz');
     tzPerth.classList.toggle('active', zone === 'perth');
@@ -102,7 +148,7 @@
       lines.push(['Opponent source','LOCAL DRAFT from scores on this phone; not yet published. Public probabilities may be outdated.']);
       lines.push(['Light / dark caps',info.draft.light+' (light) vs '+info.draft.dark+' (dark)']);
     }else if(e.matchup && e.matchup.opponent){
-      lines.push(['Opponent','vs '+e.matchup.opponent+' (inferred from published results; verify organiser standings)']);
+      lines.push(['Opponent','vs '+e.matchup.opponent+' (published results and organiser placings, where supplied)']);
       lines.push(['Light / dark caps',e.matchup.light+' (light) vs '+e.matchup.dark+' (dark)']);
     }
     for (const [label,value] of lines) {const row=make('div','detail-row');row.append(make('dt','',label),make('dd','',value));dl.append(row);}
@@ -139,6 +185,8 @@
     document.getElementById('statPotential').textContent=String(source.events.filter(e=>!e.games.some(g=>[8,20,29,38].includes(g))).length);
     document.getElementById('statSim').textContent=source.simulations>=1000 ? Math.round(source.simulations/1000)+'k' : source.simulations;
     render();
+    renderPlacings();
   });
   render();
+  renderPlacings();
 })();

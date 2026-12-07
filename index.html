@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0a315c">
   <meta name="description" content="Rangitoto College at the 2026 Trans-Tasman Water Polo Tournament: confirmed matches, probability-weighted playoff times and a live calendar subscription.">
   <title>Rangitoto Water Polo | Trans-Tasman 2026</title>
-  <link rel="stylesheet" href="styles.css?v=20261201-opponents1">
+  <link rel="stylesheet" href="styles.css?v=20261207-placing-v1">
 </head>
 <body>
   <header class="hero">
@@ -35,6 +35,7 @@
     <div class="page-tabs shell" role="tablist" aria-label="Website sections">
       <button type="button" class="page-tab active" id="tabCalendar" role="tab" aria-controls="panelCalendar" aria-selected="true">Calendar &amp; probabilities</button>
       <button type="button" class="page-tab" id="tabResults" role="tab" aria-controls="panelResults" aria-selected="false">Fixtures &amp; results <span class="tab-count">80 games</span></button>
+      <button type="button" class="page-tab" id="tabStats" role="tab" aria-controls="panelStats" aria-selected="false">Team statistics <span class="tab-count">20 schools</span></button>
     </div>
   </nav>
 
@@ -85,6 +86,25 @@
         </div>
         <p class="below-calendar"><b>Reading this calendar:</b> The percentage is your chance of having a match at that start time, including all possible routes to it. Event cards can be opened for the precise game numbers, Perth/NZ times and venue options. Times are tournament start times, not a guarantee of when play finishes.</p>
       </div>
+    </section>
+
+    <section class="placing-section shell" id="final-placing" aria-label="Forecast final tournament placing">
+      <div class="placing-title-row">
+        <div>
+          <p class="eyebrow crimson">THE ROAD TO THE FINAL WHISTLE</p>
+          <h2>Where could Rangi <em>finish?</em></h2>
+          <p>Final placing probabilities use the <strong>same simulated results and official pool placings</strong> as the games above. Every possible placing from 1st to 20th is included.</p>
+        </div>
+        <div class="placing-expected">
+          <span>Modelled average finish</span>
+          <strong id="placingExpected">—</strong>
+          <small>Lower is better</small>
+        </div>
+      </div>
+      <div class="placing-buckets" id="placingBuckets" aria-label="Placing range probabilities" aria-live="polite"></div>
+      <h3 class="placing-subheading">Probability of each exact finishing position</h3>
+      <div class="placing-grid" id="placingGrid" aria-label="Finishing positions 1 to 20" aria-live="polite"></div>
+      <p class="placing-note" id="placingNote">These are model estimates using published results only. Unpublished scores entered on your phone may preview an opponent, but do not change these probabilities until GitHub publishes them. Percentage totals may differ from 100% by rounding.</p>
     </section>
 
     <section class="subscribe-section shell" id="subscribe">
@@ -170,6 +190,44 @@
       </details>
       </details>
     </section>
+
+    <section id="panelStats" class="stats-section shell" role="tabpanel" aria-labelledby="tabStats" hidden>
+      <div class="stats-title-row">
+        <p class="eyebrow crimson">POOL STAGE / DECEMBER 2026</p>
+        <h2>Team <em>statistics.</em></h2>
+        <p class="stats-intro">Compare all 20 schools across pools. Raw attacking and defensive numbers are descriptive; opponent-adjusted rankings use pre-tournament strength estimates and are not official standings.</p>
+      </div>
+      <p class="stats-source" id="statsSource" role="status">Loading published tournament statistics…</p>
+      <div class="stats-summary" id="statsSummary" aria-live="polite"></div>
+      <div class="stats-filters" role="group" aria-label="Statistics filters">
+        <label>Compare pools
+          <select id="statsPool" aria-label="Choose a pool"><option value="all">All four pools (20 schools)</option><option value="A">Group A</option><option value="B">Group B</option><option value="C">Group C</option><option value="D">Group D</option></select>
+        </label>
+        <label>Rank by
+          <select id="statsMetric" aria-label="Ranking metric">
+            <option value="adj_net">Opponent-adjusted rating</option>
+            <option value="gd_per_game">Goal difference per game</option>
+            <option value="gf_per_game">Raw attack (goals per game)</option>
+            <option value="ga_per_game">Raw defence (fewest conceded)</option>
+            <option value="attack_index">Adjusted attacking index</option>
+            <option value="defence_index">Adjusted defensive index</option>
+            <option value="goal_share">Goal share</option>
+            <option value="strength_of_schedule">Strength of schedule</option>
+          </select>
+        </label>
+      </div>
+      <div class="stats-head" aria-hidden="true"><span>#</span><span>School</span><span>W–D–L</span><span>GF/G</span><span>GA/G</span><span>GD/G</span><span>Adjusted</span><span>Opp. SOS</span></div>
+      <div id="statsRows" class="stats-rows" aria-live="polite"></div>
+      <div id="statsDetail" class="stats-detail" hidden></div>
+      <details class="stats-methodology">
+        <summary>How are the adjusted ratings and strength of schedule calculated?</summary>
+        <p><strong>Raw statistics:</strong> all match scores as entered into the published <code>results.csv</code>. GF/G and GA/G are goals scored and conceded per game. Goal share = GF/(GF+GA). Pool-only statistics (playoff scores do not alter these tables). The official pool ladder uses 3 points for a win, 2 for a draw, and 1 for a loss.</p>
+        <p><strong>Adjusted rating:</strong> estimated goal difference against an average school from a regularised two-way Poisson attack/defence model. Goal scoring above 18 is capped for model fitting only; raw scores remain uncapped. Pre-tournament team assessments anchor the four disconnected pools.</p>
+        <p><strong>Opponent strength (SOS):</strong> average model-adjusted rating of a team's four opponents; larger positive scores indicate a harder schedule. Attack and defence indices are relative to average (100 = average; higher is better).</p>
+        <p><strong>Important limitation:</strong> there are no inter-pool games during the pool stage. Cross-pool comparisons depend materially on subjective strength assumptions. After knockout matches, their relative performance can be reassessed.</p>
+      </details>
+      <p class="stats-administrative"><strong>* Melbourne High School:</strong> its match scores remain included in every statistical measure, but it is classified <strong>fifth in Group C</strong> for tournament purposes, as reported by the organiser's observer. The underlying eligibility reason has not been independently verified.</p>
+    </section>
   </main>
 
   <footer class="footer">
@@ -178,8 +236,9 @@
 
   <dialog id="gameDialog" class="game-dialog" aria-labelledby="gameTitle"><div class="dialog-inner"><button type="button" id="closeDialog" class="dialog-close" aria-label="Close details">&times;</button><span id="gameType" class="dialog-type"></span><h3 id="gameTitle"></h3><div id="gameDetails" class="game-details"></div><button type="button" class="btn btn-navy dialog-dismiss" id="dismissDialog">Close details</button></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="site-data.js"></script>
-  <script src="app.js?v=20261201-opponents1" defer></script>
-  <script src="results.js?v=20261201-opponents1" defer></script>
+  <script src="site-data.js?v=20261207-official-ranks-placing"></script>
+  <script src="app.js?v=20261207-placing-v1" defer></script>
+  <script src="results.js?v=20261207-official-ranks-placing" defer></script>
+  <script src="team-stats.js?v=20261207-stats1" defer></script>
 </body>
 </html>
