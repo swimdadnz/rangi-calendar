@@ -193,9 +193,9 @@
 
     <section id="panelStats" class="stats-section shell" role="tabpanel" aria-labelledby="tabStats" hidden>
       <div class="stats-title-row">
-        <p class="eyebrow crimson">POOL STAGE / DECEMBER 2026</p>
+        <p class="eyebrow crimson">TOURNAMENT PERFORMANCE / DECEMBER 2026</p>
         <h2>Team <em>statistics.</em></h2>
-        <p class="stats-intro">Compare all 20 schools across pools. Raw attacking and defensive numbers are descriptive; opponent-adjusted rankings use pre-tournament strength estimates and are not official standings.</p>
+        <p class="stats-intro">Compare all 20 schools across pool matches and completed playoffs. Adjusted attack, defence and strength of schedule are recalculated whenever published scores change; official pool placings remain fixed.</p>
       </div>
       <p class="stats-source" id="statsSource" role="status">Loading published tournament statistics…</p>
       <div class="stats-summary" id="statsSummary" aria-live="polite"></div>
@@ -221,10 +221,10 @@
       <div id="statsDetail" class="stats-detail" hidden></div>
       <details class="stats-methodology">
         <summary>How are the adjusted ratings and strength of schedule calculated?</summary>
-        <p><strong>Raw statistics:</strong> all match scores as entered into the published <code>results.csv</code>. GF/G and GA/G are goals scored and conceded per game. Goal share = GF/(GF+GA). Pool-only statistics (playoff scores do not alter these tables). The official pool ladder uses 3 points for a win, 2 for a draw, and 1 for a loss.</p>
+        <p><strong>Raw statistics:</strong> all completed pool AND playoff games with verified teams from published <code>results.csv</code>. GF/G and GA/G use all recorded matches. Goal share = GF/(GF+GA). The official pool ladder and its 3–2–1 points system use the 40 pool games ONLY; playoff scores cannot change pool seedings.</p>
         <p><strong>Adjusted rating:</strong> estimated goal difference against an average school from a regularised two-way Poisson attack/defence model. Goal scoring above 18 is capped for model fitting only; raw scores remain uncapped. Pre-tournament team assessments anchor the four disconnected pools.</p>
-        <p><strong>Opponent strength (SOS):</strong> average model-adjusted rating of a team's four opponents; larger positive scores indicate a harder schedule. Attack and defence indices are relative to average (100 = average; higher is better).</p>
-        <p><strong>Important limitation:</strong> there are no inter-pool games during the pool stage. Cross-pool comparisons depend materially on subjective strength assumptions. After knockout matches, their relative performance can be reassessed.</p>
+        <p><strong>Opponent strength (SOS):</strong> average model-adjusted rating of every opponent faced, including playoff opponents and repeat fixtures; larger positive scores indicate a harder schedule. Attack and defence indices are relative to average (100 = average; higher is better).</p>
+        <p><strong>Important limitation:</strong> before cross-pool playoffs, pool strength comparisons depend materially on subjective pre-tournament assumptions. New playoff results link the groups and refine ratings, but a short tournament still has wide uncertainty. Scores with unresolved team identities are excluded from strength modelling rather than guessed.</p>
       </details>
       <p class="stats-administrative"><strong>* Melbourne High School:</strong> its match scores remain included in every statistical measure, but it is classified <strong>fifth in Group C</strong> for tournament purposes, as reported by the organiser's observer. The underlying eligibility reason has not been independently verified.</p>
     </section>
@@ -236,9 +236,9 @@
 
   <dialog id="gameDialog" class="game-dialog" aria-labelledby="gameTitle"><div class="dialog-inner"><button type="button" id="closeDialog" class="dialog-close" aria-label="Close details">&times;</button><span id="gameType" class="dialog-type"></span><h3 id="gameTitle"></h3><div id="gameDetails" class="game-details"></div><button type="button" class="btn btn-navy dialog-dismiss" id="dismissDialog">Close details</button></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="site-data.js?v=20261207-official-ranks-placing"></script>
-  <script src="app.js?v=20261207-placing-v1" defer></script>
-  <script src="results.js?v=20261207-official-ranks-placing" defer></script>
-  <script src="team-stats.js?v=20261207-stats1" defer></script>
+  <script src="site-data.js?v=20261208-fixtures-stats-v2"></script>
+  <script src="app.js?v=20261208-fixtures-v2" defer></script>
+  <script src="results.js?v=20261208-fixtures-v2" defer></script>
+  <script src="team-stats.js?v=20261208-playoffs-v2" defer></script>
 </body>
 </html>

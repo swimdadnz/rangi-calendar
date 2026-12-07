@@ -1,4 +1,4 @@
-/* Read-only published team statistics: data regenerated from results.csv.
+/* Published pool + playoff statistics. Automatically rebuilt on results.csv commits.
    No network writes, scores do not depend on unpublished phone drafts. */
 (function(){
  'use strict';
@@ -21,32 +21,53 @@
  function addKeyValue(container,label,value){const div=text('div','stats-mini');div.append(text('span','stats-mini-label',label),text('strong','',value));container.append(div);}
  function showDetails(team){
   selected=team.school;detail.replaceChildren();detail.hidden=false;
-  const h=text('h3','',name(team)+' · Group '+team.group);detail.append(h);
-  const subtitle=text('p','',`Sporting position ${team.sporting_position}; tournament classification ${team.classified_position}. Opponent-adjusted rating ${signed(team.adj_net,2)} goals against an average team.`);
+  const pool=source.pool_statistics||{};
+  detail.append(text('h3','',name(team)+' · Group '+team.group));
+  const subtitle=text('p','',
+    `Pool ${team.pool_wins??0}–${team.pool_draws??0}–${team.pool_losses??0} (classified ${team.classified_position}); `+
+    `playoffs ${team.playoff_wins??0}–${team.playoff_draws??0}–${team.playoff_losses??0}. `+
+    `Adjusted goal difference against an average team: ${signed(team.adj_net,2)}.`);
   detail.append(subtitle);
   const ul=text('div','stats-fixture-list');
-  const fixtures=(source.fixtures||[]).filter(f=>f.game<=40&&(f.light_caps===team.school||f.dark_caps===team.school));
-  const rs=new Map((source.results||[]).map(r=>[Number(r.game),r]));
-  for(const f of fixtures){
-   const opp=f.light_caps===team.school?f.dark_caps:f.light_caps,r=rs.get(f.game);
-   const card=text('div','stats-fixture-item');
-   if(r){
-    const ours=f.light_caps===team.school?Number(r.light_score):Number(r.dark_score);
-    const theirs=f.light_caps===team.school?Number(r.dark_score):Number(r.light_score);
-    card.append(text('span','',`G${f.game} · ${opp}`),text('strong','',`${ours}–${theirs}  ${ours>theirs?'W':ours===theirs?'D':'L'}`));
-   }else card.append(text('span','',`G${f.game} · ${opp}`),text('strong','','Awaiting result'));
-   ul.append(card);
+  const observed=new Map((pool.matches||[]).map(m=>[Number(m.game),m]));
+  const poolFixtures=(source.fixtures||[]).filter(f=>f.game<=40&&
+      (f.light_caps===team.school||f.dark_caps===team.school));
+  function addMatch(g,opponent,m,stage){
+    const card=text('div','stats-fixture-item');
+    const left=text('span','',`G${g} · ${opponent} · ${stage}`);
+    if(m){
+      const ours=m.light===team.school?Number(m.light_score):Number(m.dark_score);
+      const theirs=m.light===team.school?Number(m.dark_score):Number(m.light_score);
+      card.append(left,text('strong','',`${ours}–${theirs}  ${ours>theirs?'W':ours===theirs?'D':'L'}`));
+    }else card.append(left,text('strong','','Awaiting result'));
+    ul.append(card);
+  }
+  for(const f of poolFixtures){
+    const opponent=f.light_caps===team.school?f.dark_caps:f.light_caps;
+    addMatch(f.game,opponent,observed.get(Number(f.game)),`Group ${team.group}`);
+  }
+  for(const m of (pool.matches||[]).filter(x=>x.phase==='Playoff'&&
+      (x.light===team.school||x.dark===team.school)).sort((a,b)=>a.game-b.game)){
+    const opponent=m.light===team.school?m.dark:m.light;
+    addMatch(m.game,opponent,m,m.stage||'Playoff');
   }
   detail.append(ul);
-  const close=text('button','stats-close','Close match details');close.type='button';close.addEventListener('click',()=>{selected=null;detail.hidden=true;detail.replaceChildren();});detail.append(close);
+  const close=text('button','stats-close','Close match details');
+  close.type='button';close.addEventListener('click',()=>{selected=null;detail.hidden=true;detail.replaceChildren();});detail.append(close);
  }
  function render(){
   const pool=source.pool_statistics||{},all=pool.teams||[];
   const count=Number(pool.game_count)||0;
-  sourceLabel.textContent=`Published results only · ${count}/40 pool matches recorded · ${count===40?'Pool stage complete':'Partial standings'} · last published model snapshot`;
+  const poolCount=Number(pool.pool_game_count??count)||0;
+  const playoffCount=Number(pool.playoff_game_count)||0;
+  const unresolved=Number(pool.unresolved_game_count)||0;
+  sourceLabel.textContent=`Published results only · ${poolCount}/40 pool matches · ${playoffCount} playoff matches included`+
+    (unresolved?` · ${unresolved} reported playoff result(s) excluded until both teams are identified`:``)+
+    ` · strength estimates recalculate after each published result`;
   summary.replaceChildren();
   const sc=(all.length===20?all:[]).filter(t=>t.played>0);
-  addKeyValue(summary,'Pool games',`${count} / 40`);
+  addKeyValue(summary,'Pool games',`${poolCount} / 40`);
+  addKeyValue(summary,'Playoff games',`${playoffCount} included`);
   addKeyValue(summary,'Teams with results',`${sc.length} / 20`);
   const attack=sc.filter(t=>finite(t.gf_per_game)).sort((a,b)=>b.gf_per_game-a.gf_per_game)[0];
   const defence=sc.filter(t=>finite(t.ga_per_game)).sort((a,b)=>a.ga_per_game-b.ga_per_game)[0];

@@ -77,7 +77,7 @@ def load_official_ranks(file):
             out[group][rank]=team
     return dict(out)
 
-def posterior(result):
+def posterior(result, official=None):
     """Regularised Bradley-Terry update using reported group outcomes only.
     Score margin lightly increases evidence weight (capped) but is primarily
     used to calculate exact standings and tiebreaks.
@@ -85,15 +85,19 @@ def posterior(result):
     mu=np.array([x[2] for x in TEAMS],dtype=float)
     sd=np.array([x[3] for x in TEAMS],dtype=float)
     obs=[]
+    known=infer_known_matchups(result,official)
     for game,r in result.items():
         if game<=40:
             m=M[game-1];i=IDX[m['a']];j=IDX[m['b']]
-        elif r['left_team'] and r['right_team']:
-            # In a knockout game both team identities must be reported before
-            # the result is used as evidence about team ability.
-            i=IDX[r['left_team']];j=IDX[r['right_team']]
         else:
-            continue
+            # All *verified* scored crossover matches provide evidence about
+            # team quality, even if the CSV omitted names and the published
+            # bracket inferred them from earlier scored games and official ranks.
+            known_game=known.get(game,{})
+            light=r['left_team'] or known_game.get('light','')
+            dark=r['right_team'] or known_game.get('dark','')
+            if not light or not dark:continue
+            i=IDX[light];j=IDX[dark]
         margin=r['left']-r['right']; y=1.0 if margin>0 else 0.0 if margin<0 else .5
         wt=min(1.7,1.0+max(0,abs(margin)-1)*.10)
         obs.append((i,j,y,wt))
@@ -121,7 +125,7 @@ def posterior(result):
 def logistic(x):return 1/(1+np.exp(-np.clip(x,-32,32)))
 
 def simulate(results,n=300000,seed=20261201,official=None):
-    rng=np.random.default_rng(seed); post_mu,post_cov,post_info=posterior(results)
+    rng=np.random.default_rng(seed); post_mu,post_cov,post_info=posterior(results,official)
     latent=rng.multivariate_normal(post_mu,post_cov,n).astype(np.float32)
     rows=np.arange(n)
     # Marks evidence that a given simulation matches all reported opponent identities.
@@ -225,7 +229,7 @@ def simulate(results,n=300000,seed=20261201,official=None):
     for g,x,y,mode in [(63,56,58,'L'),(64,52,54,'L'),(65,56,58,'W'),(66,52,54,'W'),(67,55,57,'L'),(68,51,53,'L'),(69,51,53,'W'),(71,55,57,'W')]:
         what=loses if mode=='L' else wins;match(g,what[x],what[y])
     match(70,f_order[:,2],f_order[:,3]);match(73,f_order[:,0],f_order[:,1])
-    match(72,loses[64],loses[63]);match(74,wins[64],wins[63])
+    match(72,loses[63],loses[64]);match(74,wins[63],wins[64])
     for g,x,y,mode in [(75,68,67,'L'),(76,66,65,'L'),(77,68,67,'W'),(78,66,65,'W'),(79,69,71,'L'),(80,69,71,'W')]:
         what=loses if mode=='L' else wins;match(g,what[x],what[y])
     # All 20 final places are uniquely defined by the ten classification games.
@@ -295,7 +299,7 @@ _KNOCKOUT_ROUTES = {
     65:(('W',56),('W',58)),66:(('W',52),('W',54)),
     67:(('L',55),('L',57)),68:(('L',51),('L',53)),
     69:(('W',51),('W',53)),71:(('W',55),('W',57)),
-    72:(('L',64),('L',63)),74:(('W',64),('W',63)),
+    72:(('L',63),('L',64)),74:(('W',63),('W',64)),
     75:(('L',68),('L',67)),76:(('L',66),('L',65)),
     77:(('W',68),('W',67)),78:(('W',66),('W',65)),
     79:(('L',69),('L',71)),80:(('W',69),('W',71))}
@@ -422,6 +426,25 @@ def save_calendar(events,filename,calname,color=None):
     lines.append('END:VCALENDAR')
     Path(filename).write_bytes(('\r\n'.join(fold(s) for s in lines)+'\r\n').encode('utf8'))
 
+# Keep the SAME UIDs as already-subscribed events even where their DTSTART
+# changes. Earlier builds used DTSTART in the UID, so the original local time
+# is preserved for those known rescheduled game pairs.
+LEGACY_TIME_BY_GAME={
+    **{g:'10:15' for g in (65,66)},
+    **{g:'11:30' for g in (67,68)},
+    **{g:'12:45' for g in (69,70)},
+    **{g:'14:00' for g in (71,72)},
+    **{g:'15:15' for g in (73,74)},
+    **{g:'08:45' for g in (77,78)},
+}
+
+def legacy_slot_uid(day,now_time,games):
+    old_times={LEGACY_TIME_BY_GAME.get(int(g),now_time) for g in games}
+    if len(old_times)!=1:
+        raise ValueError(f'Conflicting historical calendar times for {day} G{games}: {old_times}')
+    original=next(iter(old_times))
+    return '2026-rangitoto-allpath-'+day.replace('-','')+'-'+original.replace(':','')+'@rangi-waterpolo-2026'
+
 def events_from_state(state,results,known):
     games=state['game_probabilities'];events=[]
     for g in [8,20,29,38]:
@@ -458,7 +481,8 @@ def events_from_state(state,results,known):
           + f'Per-game probabilities: {json.dumps(s["by_game"])}.\nPool-finish probability contributions: {json.dumps(s["by_pool_finish"])}.\n'
           f'Themed colours within a single feed depend on client calendar support.\n'
           'Results supplied by operator; model estimates based on judgemental ratings. Draw '+F.BASE)
-        events.append({'uid':'2026-rangitoto-allpath-'+dt.strftime('%Y%m%d-%H%M')+'@rangi-waterpolo-2026',
+        events.append({'uid':legacy_slot_uid(s['perth_date'],s['perth_time'],gg),
+            'sequence':3 if any(int(g) in LEGACY_TIME_BY_GAME for g in gg) else 2,
             'start':dt,'duration':60 if all(x in (41,42,59,60,61,62,70,73) for x in gg) else 75,
             'summary':txt,'desc':desc,'status':status,'venue':' or '.join(s['venues']),
             'band':b,'color':col})
@@ -540,16 +564,29 @@ def write_site_data(state,events,results,known,pool_stats=None,official=None):
     (DIR/'site-data.js').write_text('window.RANGI_SITE_DATA = '+json.dumps(obj,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf8')
 
 
+
+def validate_fixture_csv():
+    fixture_file=DIR/'fixtures.csv'
+    with fixture_file.open(encoding='utf-8-sig',newline='') as source:
+        rr=list(csv.DictReader(source))
+    if len(rr)!=80:
+        raise ValueError(f'fixtures.csv has {len(rr)} fixtures; 80 required')
+    for m,r in zip(M,rr):
+        got=(int(r['game']),r['perth_date'],r['perth_time_awst'],r['stage'],r['light_caps'],r['dark_caps'],r['pool'])
+        expected=(m['game'],m['date'],m['perth'],m['stage'],m['a'],m['b'],m['venue'])
+        if got!=expected:
+            raise ValueError(f'Fixture G{m["game"]} mismatch between fixtures.csv and fixture_and_ratings.py: {got} != {expected}')
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('--results',default=str(DIR/'results.csv'));p.add_argument('--runs',type=int,default=300000);p.add_argument('--seed',type=int,default=20261201);p.add_argument('--official-ranks',default=str(DIR/'official_ranks.csv'))
-    a=p.parse_args();results=load_results(a.results);official=load_official_ranks(a.official_ranks)
+    a=p.parse_args();validate_fixture_csv();results=load_results(a.results);official=load_official_ranks(a.official_ranks)
     st=simulate(results,a.runs,a.seed,official);known=infer_known_matchups(results,official);events=events_from_state(st,results,known)
     save_calendar(events,DIR/'rangi.ics','Rangitoto 2026 - All games conditional probability')
     for band,name in [('CONFIRMED','confirmed.ics'),('LIKELY','green.ics'),('POSSIBLE','orange.ics'),('UNLIKELY','red.ics')]:
         save_calendar([e for e in events if e['band']==band],DIR/name,f'Rangitoto 2026 - {band}',BANDS[band][1:])
     (DIR/'stats.json').write_text(json.dumps(st,indent=2)+'\n',encoding='utf8')
     # Statistics derived from published results only; never include local drafts.
-    complete_stats=PoolStats.build_statistics(a.results,full_only=False)
+    complete_stats=PoolStats.build_statistics(a.results,full_only=False,known=known,official=official)
     # Published pool classifications must agree with the official seed source.
     # Sporting positions, goal differences, ratings and match scores are unchanged.
     ranked_positions=infer_pool_positions(results,official)
@@ -558,11 +595,19 @@ def main():
                        if team==school['school']),None)
         if assigned is not None:school['classified_position']=assigned
     stat_columns=['school','group','played','wins','draws','losses','points','gf','ga',
+                  'pool_played','pool_wins','pool_draws','pool_losses','pool_gf','pool_ga','pool_points','pool_gd',
+                  'playoff_played','playoff_wins','playoff_draws','playoff_losses','playoff_gf','playoff_ga',
                   'goal_difference','gf_per_game','ga_per_game','gd_per_game','goal_share',
                   'capped_margin_per_game','strength_of_schedule','attack_index','defence_index',
                   'adj_net','sporting_position','classified_position','adjusted_rank',
                   'adjusted_sensitivity_range','is_melbourne','eligibility']
     slim={'game_count':complete_stats['game_count'],
+          'pool_game_count':complete_stats['pool_game_count'],
+          'playoff_game_count':complete_stats['playoff_game_count'],
+          'unresolved_game_count':complete_stats['unresolved_game_count'],
+          'unresolved_games':complete_stats['unresolved_games'],
+          'asof':complete_stats['asof'],
+          'matches':complete_stats['matches'],
           'all_pool_matches_complete':complete_stats['all_pool_matches_complete'],
           'method':complete_stats['method'],
           'administrative_override':complete_stats['administrative_override'],

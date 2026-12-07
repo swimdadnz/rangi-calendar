@@ -81,15 +81,15 @@ playoffs=[
 (57,7,'17:45','QF4 (1–8)','Winner R16-7','Winner R16-8','CCGS'),(58,7,'17:45','QF4 (9–16)','Loser R16-7','Loser R16-8','UWA'),
 (59,7,'19:00','5th pool','5B','5D','CCGS'),(60,7,'19:00','5th pool','5A','5C','UWA'),
 (61,8,'08:00','5th pool','5A','5B','CCGS'),(62,8,'08:00','5th pool','5C','5D','UWA'),
-(63,8,'09:00','13–16 SF2','Loser 9–16 QF3','Loser 9–16 QF4','CCGS'),(64,8,'09:00','13–16 SF1','Loser 9–16 QF1','Loser 9–16 QF2','UWA'),
-(65,8,'10:15','9–12 SF2','Winner 9–16 QF3','Winner 9–16 QF4','CCGS'),(66,8,'10:15','9–12 SF1','Winner 9–16 QF1','Winner 9–16 QF2','UWA'),
-(67,8,'11:30','5–8 SF2','Loser QF3','Loser QF4','CCGS'),(68,8,'11:30','5–8 SF1','Loser QF1','Loser QF2','UWA'),
-(69,8,'12:45','1–4 SF1','Winner QF1','Winner QF2','CCGS'),(70,8,'12:45','5th pool placement','3rd 5th pool','4th 5th pool','UWA'),
-(71,8,'14:00','1–4 SF2','Winner QF3','Winner QF4','CCGS'),(72,8,'14:00','15th place','Loser 13–16 SF1','Loser 13–16 SF2','UWA'),
-(73,8,'15:15','5th pool placement','1st 5th pool','2nd 5th pool','CCGS'),(74,8,'15:15','13th place','Winner 13–16 SF1','Winner 13–16 SF2','UWA'),
+(63,8,'09:00','13–16 SF1','Loser 9–16 QF3','Loser 9–16 QF4','CCGS'),(64,8,'09:00','13–16 SF2','Loser 9–16 QF1','Loser 9–16 QF2','UWA'),
+(65,8,'10:00','9–12 SF2','Winner 9–16 QF3','Winner 9–16 QF4','CCGS'),(66,8,'10:00','9–12 SF1','Winner 9–16 QF1','Winner 9–16 QF2','UWA'),
+(67,8,'11:00','5–8 SF2','Loser QF3','Loser QF4','CCGS'),(68,8,'11:00','5–8 SF1','Loser QF1','Loser QF2','UWA'),
+(69,8,'12:00','Semi Final 1','Winner QF1','Winner QF2','CCGS'),(70,8,'12:00','19th Place','3rd 5th pool','4th 5th pool','UWA'),
+(71,8,'13:00','Semi Final 2','Winner QF3','Winner QF4','CCGS'),(72,8,'13:00','15th place','Loser 13–16 SF1','Loser 13–16 SF2','UWA'),
+(73,8,'14:00','17th Place','1st 5th pool','2nd 5th pool','CCGS'),(74,8,'14:00','13th place','Winner 13–16 SF1','Winner 13–16 SF2','UWA'),
 (75,9,'07:30','7th place','Loser 5–8 SF1','Loser 5–8 SF2','CCGS'),(76,9,'07:30','11th place','Loser 9–12 SF1','Loser 9–12 SF2','UWA'),
-(77,9,'08:45','5th place','Winner 5–8 SF1','Winner 5–8 SF2','CCGS'),(78,9,'08:45','9th place','Winner 9–12 SF1','Winner 9–12 SF2','UWA'),
-(79,9,'10:00','3rd place','Loser Semifinal 1','Loser Semifinal 2','CCGS'),(80,9,'11:15','1st place','Winner Semifinal 1','Winner Semifinal 2','CCGS')]
+(77,9,'08:30','5th place','Winner 5–8 SF1','Winner 5–8 SF2','CCGS'),(78,9,'08:30','9th place','Winner 9–12 SF1','Winner 9–12 SF2','UWA'),
+(79,9,'10:00','Bronze Medal','Loser Semifinal 1','Loser Semifinal 2','CCGS'),(80,9,'11:15','GRAND FINAL','Winner Semifinal 1','Winner Semifinal 2','CCGS')]
 for r in playoffs:add(*r)
 assert len(M)==80
 
