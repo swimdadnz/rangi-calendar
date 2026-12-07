@@ -1,27 +1,33 @@
 name: Publish updated Rangitoto calendar
-on:
+
+'on':
   push:
     branches: [main]
     paths:
       - 'results.csv'
       - 'official_ranks.csv'
+      - 'fixtures.csv'
       - 'update_feed.py'
+      - 'team_stats.py'
+      - 'team-stats.js'
+      - 'fixture_and_ratings.py'
+      - 'requirements.txt'
       - 'index.html'
       - 'styles.css'
       - 'app.js'
       - 'results.js'
-      - 'site-data.js'
-      - 'fixtures.csv'
-      - 'fixture_and_ratings.py'
       - '.github/workflows/update-calendar.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: rangitoto-calendar-pages
   cancel-in-progress: true
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -29,17 +35,63 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install -r requirements.txt
-      - name: Recalculate ratings, outcomes and subscription calendars
+
+      - name: Check required files
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in requirements.txt results.csv official_ranks.csv fixtures.csv \
+                      update_feed.py team_stats.py fixture_and_ratings.py \
+                      index.html styles.css app.js results.js team-stats.js; do
+            if [ ! -f "$file" ]; then
+              echo "::error::Missing required repository file: $file"
+              exit 1
+            fi
+          done
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Verify model imports
+        run: |
+          python -m py_compile update_feed.py team_stats.py fixture_and_ratings.py
+          python -c "import numpy, scipy, team_stats, fixture_and_ratings; print('All model imports available')"
+
+      - name: Recalculate ratings, outcomes, statistics and subscriptions
         run: python update_feed.py --runs 300000
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+
+      - name: Validate published outputs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          s = json.loads(Path('site-data.json').read_text(encoding='utf-8'))
+          p = json.loads(Path('pool-stats.json').read_text(encoding='utf-8'))
+          assert len(s['teams']) == 20, 'Expected 20 tournament teams'
+          assert len(p['teams']) == 20, 'Expected 20 statistics teams'
+          probs = s['final_placing_probabilities']
+          assert len(probs) == 20, 'Expected 20 final-placing probabilities'
+          assert abs(sum(probs) - 100) < 0.25, 'Final-placing probabilities must sum to 100%'
+          assert Path('rangi.ics').stat().st_size > 100, 'Missing subscribed calendar'
+          assert Path('site-data.js').stat().st_size > 100, 'Missing browser calendar data'
+          print('PASS: 20 teams, 20 placing probabilities, subscription and browser data')
+          PY
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4
         with:
           path: '.'
-      - name: Deploy subscription at the same URL
+
+      - name: Deploy subscription at same URL
         id: deployment
         uses: actions/deploy-pages@v4
